@@ -1,0 +1,6 @@
+/* Shared journey semantics. Visual design lives in student-app.css. */
+.student-journey-mode .journey-action:focus-visible,.student-journey-mode .quiz-option:focus-visible{outline:3px solid #a4f0d1;outline-offset:4px}
+.student-journey-mode .journey-completion-note{font-size:17px;line-height:1.7;padding:16px;border-radius:14px;background:#1e3830;color:#bdf5d8}
+.student-journey-mode .journey-state{display:block;margin:0 14px 14px}
+.journey-map[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.student-journey-mode *{animation:none!important;transition:none!important}}

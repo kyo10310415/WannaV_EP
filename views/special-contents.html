@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>スペシャルコンテンツ - WannaV ポータル</title>
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/student-journey.css">
     <style>
         .special-hero { position:relative; overflow:hidden; padding:38px; background:linear-gradient(135deg,rgba(155,89,182,.28),rgba(52,200,232,.18)); border-color:rgba(203,135,255,.45); }
         .special-hero::after { content:'✨'; position:absolute; right:35px; top:15px; font-size:92px; opacity:.14; }
@@ -20,7 +21,7 @@
         .content-type-badge { font-size:11px; font-weight:700; color:var(--accent-cyan); }
         @media (max-width:600px) { .special-hero { padding:28px 22px; } .special-hero::after { font-size:65px; } }
     </style>
-</head>
+<link rel="stylesheet" href="/css/student-app.css"></head>
 <body>
     <div class="header">
         <div class="header-content">
@@ -47,6 +48,7 @@
     <link rel="stylesheet" href="/css/social-celebration.css">
     <script src="/js/social-celebration.js"></script>
     <script src="/js/portal-session.js"></script>
+    <script src="/js/student-app.js"></script><script src="/js/student-journey.js"></script>
     <script>
         const API_URL = '/api';
         let currentUser = null;
@@ -66,7 +68,9 @@
                 document.getElementById('user-role').textContent = currentUser.role;
                 buildNav('page-nav', currentUser.role, '/special-contents');
                 if (!lessonRes.ok) throw new Error('スペシャルコンテンツを取得できませんでした');
-                renderLessons(await lessonRes.json());
+                const lessons=await lessonRes.json();
+                renderLessons(lessons);
+                window.StudentJourney?.decorate(currentUser,lessons,document.getElementById('special-lessons'));
             } catch (error) {
                 if (!currentUser) {
                     localStorage.removeItem('token');

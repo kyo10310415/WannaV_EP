@@ -1,0 +1,16 @@
+(() => {
+ const icons={home:'⌂',learn:'▷',tools:'✧',special:'◇',titles:'☆'};
+ function node(tag,text,cls){const el=document.createElement(tag);if(text)el.textContent=text;if(cls)el.className=cls;return el;}
+ function mount(user){
+  if(user?.role!=='生徒'||document.getElementById('student-app-nav'))return;
+  document.body.classList.add('student-app-mode');
+  const header=node('header',null,'app-topbar');const brand=node('a',null,'app-brand');brand.href='/dashboard';brand.append(node('span','W','app-brand-mark'),node('span','WannaV','app-brand-name'));const caption=node('span',location.pathname.startsWith('/tools')?'CREATOR TOOLS':location.pathname.startsWith('/lesson/')?'LEARNING STUDIO':'YOUR CREATOR STUDIO','app-top-caption');header.append(brand,caption);const logout=document.querySelector('.header button[onclick="logout()"]');if(logout){logout.classList.add('app-logout');header.append(logout);}document.body.prepend(header);
+  const nav=node('nav',null,'app-bottom-nav');nav.id='student-app-nav';nav.setAttribute('aria-label','生徒メインナビゲーション');
+  const items=[['home','ホーム','/dashboard'],['learn','学ぶ','/dashboard#lessons-container'],['tools','ツール','/tools'],['special','特別室','/special-contents'],['titles','実績','/dashboard#journey-titles']];
+  for(const [key,label,href]of items){const a=node('a',null,'app-nav-item');a.href=href;const icon=node('span',icons[key],'app-nav-icon');icon.setAttribute('aria-hidden','true');a.append(icon,node('span',label));const active=key==='tools'?location.pathname.startsWith('/tools'):key==='special'?location.pathname==='/special-contents':key==='learn'?location.pathname.startsWith('/lesson/')||(location.pathname==='/dashboard'&&location.hash==='#lessons-container'):key==='titles'?location.hash==='#journey-titles':location.pathname==='/dashboard'&&!location.hash;if(active){a.classList.add('is-current');a.setAttribute('aria-current','page');}nav.append(a);}
+  document.body.append(nav);
+  function updateTabs(){const tab=location.hash==='#lessons-container'?'learn':location.hash==='#journey-titles'?'titles':'home';document.body.setAttribute('data-app-tab',tab);for(const link of nav.children){const selected=location.pathname==='/dashboard'?link.href.endsWith(tab==='learn'?'#lessons-container':tab==='titles'?'#journey-titles':'/dashboard'):location.pathname.startsWith('/tools')?link.href.endsWith('/tools'):location.pathname==='/special-contents'?link.href.endsWith('/special-contents'):location.pathname.startsWith('/lesson/')?link.href.endsWith('#lessons-container'):false;link.classList.toggle('is-current',selected);if(selected)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}}
+  updateTabs();window.addEventListener?.('hashchange',()=>{updateTabs();const target=document.getElementById(location.hash.slice(1));target?.scrollIntoView?.({block:'start'});});
+ }
+ window.StudentApp={mount(user){try{mount(user);}catch(_){const logout=document.querySelector?.('.app-topbar .app-logout'),original=document.querySelector?.('.header .header-content');if(logout&&original)original.append(logout);document.querySelector?.('.app-topbar')?.remove?.();document.getElementById('student-app-nav')?.remove?.();document.body.classList.remove?.('student-app-mode');}}};
+})();

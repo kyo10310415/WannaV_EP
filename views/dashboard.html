@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ダッシュボード - WannaV ポータル</title>
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/student-journey.css">
     <link rel="stylesheet" href="/css/social-metrics.css">
     <style>
         .student-social-layout { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:24px; align-items:start; }
@@ -73,7 +74,7 @@
             .portal-link-card { align-items:flex-start; flex-direction:column; }
         }
     </style>
-</head>
+<link rel="stylesheet" href="/css/student-app.css"></head>
 <body>
     <dialog id="lesson-reminder-dialog" aria-labelledby="lesson-reminder-title" style="width:min(90vw,640px);padding:32px;border-radius:20px;background:var(--dark-bg);color:#fff;border:2px solid var(--primary-blue);">
         <h2 id="lesson-reminder-title" style="font-size:30px;">📅 明日はレッスン日です！</h2>
@@ -205,6 +206,7 @@
         <!-- コース別レッスン・進捗 -->
         <div class="card">
             <h2 style="margin-bottom: 30px;">📚 コース別レッスン</h2>
+            <section id="student-journey-home" hidden aria-label="次の学習と実績"></section>
             <div id="lessons-container">
                 <div class="loading" style="margin: 50px auto;"></div>
             </div>
@@ -218,6 +220,7 @@
     </div>
 
     <script src="/js/social-metrics.js"></script>
+    <script src="/js/student-app.js"></script><script src="/js/student-journey.js"></script>
     <script src="/js/student-reservations.js"></script>
     <script src="/js/growth-roadmap.js"></script>
     <link rel="stylesheet" href="/css/social-celebration.css">
@@ -507,6 +510,7 @@
                 if (portalLinks) renderPortalLinks(portalLinks);
                 else document.getElementById('portal-links').innerHTML = '<div class="portal-link-card" style="grid-column:1/-1;color:var(--gray-text);">定期イベント情報を取得できませんでした</div>';
                 renderLessons(lessons, progressData.courseStats || []);
+                window.StudentJourney?.dashboard(currentUser,lessons,progressData);
             } catch (error) {
                 console.error('データ読み込みエラー:', error);
                 document.getElementById('lessons-container').innerHTML = 
@@ -629,7 +633,7 @@
 
                     html += `
                         ${linkStart}
-                        <div class="${cardClass}">
+                        <div class="${cardClass}" data-lesson-id="${Number(lesson.id)}">
                             <div class="lesson-thumb-wrap">
                                 ${thumb.type === 'img'
                                     ? `<img src="${escHtml(thumb.src)}" alt="${escHtml(lesson.title)}" class="lesson-thumb-img" loading="lazy">`
