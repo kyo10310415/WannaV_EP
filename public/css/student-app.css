@@ -28,3 +28,66 @@
 .student-app-mode[data-app-tab=titles] .journey-hero-copy,.student-app-mode[data-app-tab=titles] .app-shortcuts,.student-app-mode[data-app-tab=titles] .journey-quest{display:none}
 .student-app-mode[data-app-tab=titles] #student-journey-home{grid-template-columns:1fr}.student-app-mode[data-app-tab=titles] .journey-collection{display:block}
 .student-app-mode[data-app-tab=titles] .dashboard-layout{grid-template-columns:minmax(0,1fr)}
+/* Responsive readability pass: primary text 15–16px, supporting text >=13px. */
+.student-app-mode .app-logout{font-size:14px;min-height:44px;padding:8px 12px}
+.student-app-mode .app-top-caption{font-size:11px;letter-spacing:.08em}
+.student-app-mode>div[role=note]{font-size:13px!important;line-height:1.6!important;padding:7px 12px!important}
+.student-app-mode .journey-eyebrow{font-size:12px;letter-spacing:.06em}
+.student-app-mode #student-journey-home p{font-size:16px;line-height:1.8}
+.student-app-mode .journey-action{font-size:16px;line-height:1.65}
+.student-app-mode .journey-hero-copy>small{font-size:13px;line-height:1.7}
+.student-app-mode .journey-guide-speech p{font-size:14px!important;line-height:1.75!important}
+.student-app-mode .journey-level>span:not(.journey-eyebrow){font-size:14px;line-height:1.65}
+.student-app-mode .journey-level small{font-size:13px!important;line-height:1.7!important}
+.student-app-mode .app-shortcuts strong{font-size:15px;line-height:1.6}.student-app-mode .app-shortcuts small{font-size:13px!important;line-height:1.7}
+.student-app-mode .journey-trophy{padding:14px 10px}.student-app-mode .journey-trophy strong{font-size:14px;line-height:1.6}.student-app-mode .journey-trophy small{font-size:13px!important;line-height:1.7!important}.student-app-mode .journey-collection>small{font-size:13px!important;line-height:1.75!important}
+.student-app-mode .journey-map-shell>p{font-size:15px;line-height:1.8}.student-app-mode .journey-stage strong{font-size:15px;line-height:1.65}.student-app-mode .journey-stage>span:last-child{font-size:13px}.student-app-mode .journey-stage{min-height:140px}.student-app-mode .journey-stage-number{font-size:15px;width:34px;height:34px}
+.student-app-mode .lesson-card-title{font-size:16px;line-height:1.6}.student-app-mode .journey-state{font-size:14px;line-height:1.65}.student-app-mode .dashboard-grid .stat-label{font-size:14px}.student-app-mode #student-social-panel p{font-size:14px!important;line-height:1.75!important}
+.student-app-mode .app-nav-item{font-size:13px;min-height:56px;line-height:1.5}.student-app-mode .app-nav-icon{font-size:25px}
+.student-app-mode .tool-catalog-card-body{gap:12px;padding:20px}.student-app-mode .tool-catalog-card h2{font-size:19px;line-height:1.55}.student-app-mode .tool-catalog-card p{font-size:15px;line-height:1.8}.student-app-mode .tool-catalog-tag{font-size:13px;line-height:1.7}.student-app-mode .tool-catalog-action{font-size:15px;min-height:44px;display:flex;align-items:center}.student-app-mode .tool-catalog-card img{aspect-ratio:16/9;object-fit:contain}
+.student-app-mode .tool-workspace #chat-form p,.student-app-mode .tool-field-help summary,.student-app-mode .tool-thread-hint{font-size:14px;line-height:1.75}.student-app-mode .tool-workspace #chat-form label{font-size:15px}.student-app-mode .tool-safety .tools-notice{font-size:14px;line-height:1.8}.student-app-mode .tool-help p,.student-app-mode .tool-help ol,.student-app-mode .tool-help .tool-example{font-size:15px;line-height:1.8}.student-app-mode .tool-message{font-size:16px}.student-app-mode .tool-message button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.student-app-mode .tool-workspace summary{min-height:44px;display:list-item;padding:8px 0}.student-app-mode .tool-sidebar .btn{font-size:15px}.student-app-mode :is(input,textarea)::placeholder{color:#a2b1ca;opacity:1}
+.student-app-mode :is(.app-brand,.app-top-caption,.journey-action,.journey-stage,.lesson-card,.tool-catalog-card,.tool-message,.journey-trophy,.app-shortcuts a){min-width:0;overflow-wrap:anywhere}
+.student-app-mode :is(.form-input,input[type=file],select){max-width:100%;min-width:0;box-sizing:border-box}
+.student-app-mode .tool-workspace #messages{scroll-padding-bottom:16px}.student-app-mode #chat-form{padding-bottom:8px}
+@media(max-width:1100px){.student-app-mode .dashboard-layout{display:flex;flex-direction:column;gap:18px}.student-app-mode .dashboard-main,.student-app-mode .dashboard-sidebar{width:100%;min-width:0}}
+@media(min-width:601px) and (max-width:800px){.student-app-mode .journey-studio{grid-template-columns:48px minmax(0,1fr) 160px}.student-app-mode .journey-guide-speech h3{font-size:16px}.student-app-mode .journey-level>span:not(.journey-eyebrow){font-size:13px}.student-app-mode .journey-trophy strong{font-size:14px}.student-app-mode .app-shortcuts a{padding:18px 14px}}
+@media(max-width:600px){
+ .student-app-mode .tool-catalog{grid-template-columns:minmax(0,1fr);gap:18px}.student-app-mode .tool-catalog-card-body{padding:18px;gap:10px}.student-app-mode .tool-catalog-card h2{font-size:19px}.student-app-mode .tool-catalog-card p{font-size:15px}.student-app-mode .tool-catalog-tag{font-size:13px}.student-app-mode .tool-catalog-action{font-size:15px}.student-app-mode .tool-catalog-card img{aspect-ratio:16/9;object-fit:contain}
+ .student-app-mode .app-shortcuts{grid-template-columns:minmax(0,1fr);gap:10px}.student-app-mode .app-shortcuts a{padding:15px 18px;min-height:64px;grid-template-columns:minmax(0,1fr) auto;align-content:center}.student-app-mode .app-shortcuts strong,.student-app-mode .app-shortcuts small{grid-column:1}.student-app-mode .app-shortcuts a>span{display:block;grid-column:2;grid-row:1/3;position:static;align-self:center}
+ .student-app-mode .journey-studio{grid-template-columns:46px minmax(0,1fr);padding:18px;gap:8px 14px}.student-app-mode .journey-guide{grid-column:1;grid-row:1/3}.student-app-mode .journey-guide-speech{grid-column:2;grid-row:1}.student-app-mode .journey-guide-speech h3{font-size:15px}.student-app-mode .journey-level{grid-column:2;grid-row:2}.student-app-mode .journey-level>span:not(.journey-eyebrow){font-size:13px}.student-app-mode .journey-level>strong{font-size:28px}
+ .student-app-mode .journey-trophies{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.student-app-mode .journey-trophy strong{font-size:14px}.student-app-mode .journey-trophy small{font-size:13px!important}
+ .student-app-mode .journey-stages{grid-template-columns:minmax(0,1fr)}.student-app-mode .journey-stage{min-height:0;grid-template-columns:38px minmax(0,1fr);gap:6px 12px;padding:16px}.student-app-mode .journey-stage-number{grid-row:1/3}.student-app-mode .journey-stage strong{grid-column:2}.student-app-mode .journey-stage>span:last-child{grid-column:2}
+ .student-app-mode .lessons-grid{grid-template-columns:minmax(0,1fr)}.student-app-mode .dashboard-grid{grid-template-columns:minmax(0,1fr)}.student-app-mode .dashboard-grid .stat-card{display:flex;gap:18px;align-items:center;padding:14px 18px;text-align:left}.student-app-mode .dashboard-grid .stat-value{font-size:26px}.student-app-mode .dashboard-grid .stat-label{font-size:14px}
+ .student-app-mode[data-app-tab=titles] .journey-level>small{display:block}.student-app-mode[data-app-tab=titles] .journey-level{grid-column:1/-1;grid-row:auto}
+ .student-app-mode .app-nav-item{font-size:12px;min-height:58px}.student-app-mode .tool-workspace #messages{max-height:45vh}.student-app-mode #student-journey-home .journey-hero-copy>h3{font-size:30px;line-height:1.3}
+}
+@media(max-width:360px){.student-app-mode .container{padding:12px}.app-topbar{padding:14px 14px 8px}.student-app-mode .journey-hero-copy{padding:20px}.student-app-mode .tool-workspace .card{padding:14px}.student-app-mode .app-nav-item{font-size:12px}.student-app-mode #student-journey-home .journey-hero-copy>h3{font-size:28px}.student-app-mode .journey-trophy{padding:12px 8px}}
+/* Dialogs must remain readable and usable at narrow widths. */
+.student-app-mode .character-close{width:44px;height:44px;min-width:44px;min-height:44px;display:grid;place-items:center;flex:none;padding:0}
+.student-app-mode .character-tab{min-height:44px;font-size:15px}
+.student-app-mode .character-option-name{font-size:14px;line-height:1.6;white-space:normal;overflow-wrap:anywhere;text-overflow:clip;overflow:visible}
+.student-app-mode .character-modal-header>div,.student-app-mode .character-preview-header>div{min-width:0}
+.student-app-mode :is(.character-modal-header,.character-preview-header) h2{font-size:20px;line-height:1.5;overflow-wrap:anywhere}
+.student-app-mode :is(.character-modal-header,.character-preview-header) p{font-size:15px!important;line-height:1.7}
+.student-app-mode .character-preview-name{font-size:14px;line-height:1.65;white-space:normal;overflow-wrap:anywhere;text-overflow:clip;overflow:visible}
+.student-app-mode .character-modal-box:has(.character-preview.open){height:min(880px,calc(100vh - 32px));height:min(880px,calc(100dvh - 32px))}
+.student-app-mode .character-preview-actions .btn{white-space:normal;overflow-wrap:anywhere;font-size:16px;min-height:48px;line-height:1.6}
+.student-app-mode .character-preview-image{max-height:100%}.student-app-mode .character-preview-image-wrap{flex:1;min-height:0}
+.student-app-mode :is(button,a,input,select,textarea){scroll-margin-bottom:120px}
+@media(max-width:600px){
+ .student-app-mode .character-modal{padding:10px}.student-app-mode .character-modal-box{padding:16px;max-height:calc(100dvh - 20px)}
+ .student-app-mode :is(.character-modal-header,.character-preview-header){gap:8px;align-items:flex-start;margin-bottom:12px}
+ .student-app-mode :is(.character-modal-header,.character-preview-header) h2{font-size:18px}
+ .student-app-mode .character-preview{padding:16px}.student-app-mode .character-preview-footer{gap:10px;margin-top:12px}
+ .student-app-mode .character-preview-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.student-app-mode .character-preview-actions .btn{width:100%;padding:10px 12px}
+ .student-app-mode .character-preview-name{margin:0}.student-app-mode .image-lightbox{padding:16px}.student-app-mode .image-lightbox img{max-width:100%;max-height:calc(100dvh - 96px)}
+}
+.student-app-mode .character-preview-header h2{text-wrap:balance}
+@media(max-width:600px){
+ .student-app-mode #completion-section>h2{font-size:26px!important;line-height:1.5;text-wrap:balance;margin-bottom:16px!important}
+ .student-app-mode #completion-section>p{font-size:16px!important;line-height:1.8;margin-bottom:20px!important}
+ .student-app-mode #completion-back-link{font-size:16px!important;padding:14px 16px!important;min-height:48px;display:flex;justify-content:center;align-items:center;width:100%;white-space:normal;line-height:1.6}
+ .student-app-mode #lesson-title{font-size:24px;line-height:1.5}.student-app-mode #quiz-section>h2{font-size:20px;line-height:1.6}.student-app-mode .quiz-question h3{font-size:18px;line-height:1.6}
+}
+.student-app-mode .tool-intro>.tool-about{grid-column:1;grid-row:2;min-width:0}.student-app-mode .tool-about summary{font-size:14px;min-height:44px;line-height:1.7;cursor:pointer;color:#cbd7ef}.student-app-mode .tool-about p{font-size:15px;line-height:1.8;margin:8px 0 12px}.student-app-mode .tool-intro>.tool-about>summary:focus-visible{outline:3px solid var(--app-mint);outline-offset:3px}
