@@ -57,7 +57,7 @@ class User {
     return result.rows;
   }
 
-  static async getPage(scope = 'all', { limit = 50, offset = 0, search } = {}) {
+  static async getPage(scope = 'all', { limit = 50, offset = 0, search, includeRecoveryEmail = false } = {}) {
     const scopeConditions = {
       all: null,
       staff: `role <> '生徒'`,
@@ -87,6 +87,9 @@ class User {
                 SELECT CASE WHEN re.verified_at IS NOT NULL THEN 'verified' ELSE 'pending' END
                 FROM user_recovery_emails re WHERE re.user_id = users.id
               ), 'unregistered') AS recovery_email_status,` : ''}
+              ${scope === 'students' && includeRecoveryEmail === true ? `(
+                SELECT re.email FROM user_recovery_emails re WHERE re.user_id = users.id
+              ) AS recovery_email,` : ''}
               COUNT(*) OVER()::integer AS total_count
        FROM users ${where}
        ORDER BY created_at DESC

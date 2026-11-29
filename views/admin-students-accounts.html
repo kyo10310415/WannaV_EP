@@ -327,6 +327,7 @@
                             <th>名前</th>
                             <th>PW変更</th>
                             <th>パスワード再設定用メール</th>
+                            ${isAdmin ? '<th>再設定用メールアドレス</th>' : ''}
                             <th>登録日</th>
                             <th>操作</th>
                         </tr>
@@ -369,6 +370,7 @@
                                 : user.recovery_email_status === 'unregistered'
                                     ? '<span style="color:#F7C55B;">未登録</span>'
                                     : '<span style="color:var(--gray-text);">取得できません</span>'}</td>
+                        ${isAdmin ? `<td style="overflow-wrap:anywhere;">${user.recovery_email ? String(user.recovery_email).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) : '—'}</td>` : ''}
                         <td style="color:var(--gray-text); font-size:13px;">${createdDate}</td>
                         <td style="display:flex; gap:8px; flex-wrap:wrap;">${actionCell}${isAdmin && user.username === 'test_seito' ? '<button class="btn btn-secondary" onclick="openTestSocialSettings()">📈 SNS設定</button><button class="btn btn-secondary" onclick="openTestStudentSettings()">🧪 生徒情報・レッスン日</button>' : ''}</td>
                     </tr>

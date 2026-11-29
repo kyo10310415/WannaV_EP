@@ -10,7 +10,7 @@ test('生徒アカウントは変更済みログインIDでも学籍番号・同
   try {
     await pg.exec(`CREATE TABLE users(id int,email text,name text,username text,role text,created_at timestamp,last_login timestamp,password_changed_at timestamp);
       CREATE TABLE student_profiles(user_id int,notion_page_id text);
-      CREATE TABLE user_recovery_emails(user_id int PRIMARY KEY,verified_at timestamp);
+      CREATE TABLE user_recovery_emails(user_id int PRIMARY KEY,verified_at timestamp,email text);
       CREATE TABLE notion_students(notion_page_id text,student_number text,student_name text);
       INSERT INTO users(id,email,name,username,role,created_at) VALUES
         (1,'one@local','旧名','custom-login','生徒',now()),(2,'two@local','手動生徒','test_seito','生徒',now()),
@@ -29,13 +29,15 @@ test('生徒アカウントは変更済みログインIDでも学籍番号・同
     assert.equal(first.pagination.total,2);assert.equal(first.pagination.hasMore,true);
     assert.equal((await User.getPage('students',{search:'生徒',limit:1,offset:1})).users.length,1);
     assert.equal((await User.getPage('students',{search:'custom-login'})).users[0].recovery_email_status,'unregistered');
-    await pg.exec('INSERT INTO user_recovery_emails VALUES(1,NULL)');
+    await pg.exec("INSERT INTO user_recovery_emails VALUES(1,NULL,'reset@example.test')");
     assert.equal((await User.getPage('students',{search:'custom-login'})).users[0].recovery_email_status,'pending');
     await pg.exec('UPDATE user_recovery_emails SET verified_at=NOW() WHERE user_id=1');
     const verified=(await User.getPage('students',{search:'custom-login'})).users[0];
     assert.equal(verified.recovery_email_status,'verified');
     assert.equal(Object.hasOwn(verified,'verified_at'),false);
     assert.equal(Object.hasOwn(verified,'recovery_email'),false);
+    assert.equal((await User.getPage('students',{includeRecoveryEmail:true,search:'custom-login'})).users[0].recovery_email,'reset@example.test');
+    assert.equal(Object.hasOwn((await User.getPage('staff',{includeRecoveryEmail:true})).users[0],'recovery_email'),false);
     assert.equal(Object.hasOwn((await User.getPage('staff')).users[0],'recovery_email_status'),false);
   } finally {db.query=original;await pg.close();}
 });
@@ -62,9 +64,24 @@ test('管理者とセールスの生徒一覧でメール確認状態を区別�
     const container={innerHTML:''},count={textContent:''};
     const context={currentUser:{role},studentSearch:'',document:{getElementById:id=>id==='users-container'?container:count}};
     vm.runInNewContext(code,context);
-    context.renderUsers(['verified','pending','unregistered',undefined].map((status,i)=>({id:i+1,name:'生徒',username:'test'+i,email:'internal@local',created_at:'2026-01-01',recovery_email_status:status})));
+    context.renderUsers(['verified','pending','unregistered',undefined].map((status,i)=>({id:i+1,name:'生徒',username:'test'+i,email:'internal@local',created_at:'2026-01-01',recovery_email_status:status,recovery_email:'<private>@example.test'})));
     assert.match(container.innerHTML,/<th>パスワード再設定用メール<\/th>/);
     for(const label of ['✅ 登録済み','⏳ 確認待ち','未登録','取得できません'])assert.ok(container.innerHTML.includes(label));
     assert.equal(count.textContent,'4 名');
+    assert.equal(container.innerHTML.includes('&lt;private&gt;@example.test'),role==='管理者');
+    assert.equal(container.innerHTML.includes('<private>'),false);
+  }
+});
+
+test('メールアドレスの取得許可はクエリでなく認証済み管理者ロールから決める',async()=>{
+  const source=fs.readFileSync(require.resolve('../src/routes/admin.js'),'utf8');
+  const start=source.indexOf("router.get('/users',"),end=source.indexOf("router.get('/users/progress'",start);
+  let handler,options;
+  const context={router:{get(...args){handler=args.at(-1);}},auth(){},checkRole(){},console,
+    User:{getPage:async(_scope,value)=>{options=value;return {users:[]};}}};
+  vm.runInNewContext(source.slice(start,source.lastIndexOf('});',end)+3),context);
+  for(const role of ['管理者','クルー','セールス']){
+    await handler({user:{role},query:{scope:'students',limit:'50',includeRecoveryEmail:'true'}},{json(){}});
+    assert.equal(options.includeRecoveryEmail,role==='管理者');
   }
 });
