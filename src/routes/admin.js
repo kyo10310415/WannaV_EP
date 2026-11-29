@@ -194,6 +194,7 @@ router.get('/users', auth, checkRole('管理者', 'クルー', 'セールス'), 
         limit: req.query.limit,
         offset: req.query.offset,
         search: req.query.search,
+        includeRecoveryEmail: req.user.role === '管理者' && scope === 'students',
       });
       return res.json(page);
     }
