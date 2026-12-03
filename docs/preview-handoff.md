@@ -63,6 +63,8 @@ macOS/Linux：
 PGLITE_PREVIEW_MODULE=/absolute/path/preview-runtime/node_modules/@electric-sql/pglite node scripts/preview/start.js --mode candidate --port 3106
 ```
 
+CI環境では安全ガードにより起動を拒否します。CIの自動ジョブでは実行せず、開発用の対話ターミナルを使用してください（`CI`/`RENDER`や`NODE_ENV=production`が設定されている場合も拒否します）。安全ガードを削除しないでください。
+
 `LOCAL_PREVIEW_READY`を確認し、 http://127.0.0.1:3106/ を開きます。DBはメモリ内、外部HTTP・同期・通知は停止し、設定は隔離ハーネスが生成します。
 
 **保存先に注意：** 現在のハーネスは`repo/scripts/preview`から4階層上の`wannav-local-preview`を専用領域にします。元の構成は`<作業ルート>/work/<repo>`なので`<作業ルート>/wannav-local-preview`です。浅い場所へcloneすると保存先がルート直下になる場合があります。書き込み可能な専用作業ルートの下に`work/<repo>`を置く構成を推奨。起動ログに出るCredentials fileの場所を確認してください。共有フォルダや他人が読める場所を選ばないでください。
@@ -116,4 +118,3 @@ node --test --test-concurrency=1 test/preview-journey.test.js test/preview-journ
 次の担当者はまず起動と主要フローを再現し、ユーザーの次のUI指示を待ってください。今回の引き継ぎは本番反映の承認ではありません。
 
 引き継ぎ保存時の再検証（2026-12-03）：上記65テストすべて成功、スキップ0。秘密鍵・主要APIトークン形式の差分検査で検出0件。秘密情報・アカウント実パスワード・ローカル実績JSONはコミット対象外。今回ブラウザ再検証は行っていません。
-
