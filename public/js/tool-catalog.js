@@ -33,5 +33,6 @@
     if(!['生徒','管理者','クルー','セールス'].includes(user.role)) throw new Error('アクセス権限がありません。');
     catalogStatus.textContent='';
     catalog.hidden=false;
+    globalThis.PortalSession?.start(user);
   }).catch(error=>{catalogStatus.textContent=error.message;});
 })();

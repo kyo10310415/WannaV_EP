@@ -250,7 +250,13 @@ class Progress {
         CROSS JOIN lesson_total lt
         WHERE u.id IN (SELECT id FROM eligible_students)
       )
-      SELECT *, COUNT(*) OVER()::integer AS total_count
+      SELECT student_progress.*, COUNT(*) OVER()::integer AS total_count, (
+        SELECT d.device_type
+        FROM portal_device_days d
+        WHERE d.user_id = student_progress.id
+        ORDER BY d.last_used_at DESC, d.device_type
+        LIMIT 1
+      ) AS last_device_type
       FROM student_progress
       ${term ? 'WHERE name ILIKE $3 OR student_number ILIKE $3' : ''}
       ORDER BY completion_percentage DESC NULLS LAST, name ASC
@@ -289,6 +295,17 @@ class Progress {
         JOIN eligible_students eligible ON eligible.id = ad.user_id
         WHERE ad.activity_date BETWEEN DATE_TRUNC('month', CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo')::date
           AND (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo')::date
+      ), device_totals AS (
+        SELECT JSONB_BUILD_OBJECT(
+          'phone', COUNT(DISTINCT d.user_id) FILTER (WHERE d.device_type = 'phone'),
+          'tablet', COUNT(DISTINCT d.user_id) FILTER (WHERE d.device_type = 'tablet'),
+          'desktop', COUNT(DISTINCT d.user_id) FILTER (WHERE d.device_type = 'desktop'),
+          'unknown', COUNT(DISTINCT d.user_id) FILTER (WHERE d.device_type = 'unknown')
+        ) AS device_users_30d
+        FROM portal_device_days d
+        JOIN eligible_students eligible ON eligible.id = d.user_id
+        WHERE d.activity_date BETWEEN (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo')::date - 29
+          AND (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Tokyo')::date
       ), usage_totals AS (
         SELECT
           COALESCE(SUM(aud.open_count) FILTER (
@@ -310,6 +327,7 @@ class Progress {
         COALESCE(MAX(adt.daily_active_students), 0)::integer AS daily_active_students,
         COALESCE(MAX(adt.monthly_active_student_days), 0)::integer AS monthly_active_student_days,
         COALESCE(MAX(adt.monthly_active_students), 0)::integer AS monthly_active_students,
+        (SELECT device_users_30d FROM device_totals) AS device_users_30d,
         COUNT(*) FILTER (WHERE u.last_login IS NOT NULL)::integer AS portal_users,
         COALESCE(ROUND(
           COUNT(*) FILTER (WHERE u.last_login IS NOT NULL)::numeric /

@@ -4,19 +4,22 @@
     let sending = false;
     let lastSent = 0;
     const throttleMs = 30000;
+    const deviceOnly = document.currentScript?.hasAttribute('data-device-only') === true;
+    const deviceHeaders = () => window.navigator?.maxTouchPoints > 1 ? { 'X-Portal-Multitouch': '1' } : {};
     window.PortalSession = {
+        deviceHeaders,
         start(user) {
             if (started || user.role !== '生徒' || user.needsPasswordChange) return;
             started = true;
-            window.SocialCelebration?.start(user);
+            if (!deviceOnly) window.SocialCelebration?.start(user);
             const activity = async () => {
                 if (document.visibilityState !== 'visible' || sending || Date.now() - lastSent < throttleMs) return;
                 sending = true;
                 lastSent = Date.now();
                 try {
-                    await fetch('/api/usage/open', {
+                    await fetch(deviceOnly ? '/api/usage/device' : '/api/usage/open', {
                         method: 'POST',
-                        headers: { Authorization: 'Bearer ' + localStorage.getItem('token') }
+                        headers: { Authorization: 'Bearer ' + localStorage.getItem('token'), ...deviceHeaders() }
                     });
                 } catch (_) {
                     // Network failure must not prevent studying. Retry on a later real action.
@@ -29,6 +32,7 @@
             activity();
         }
     };
+    if (deviceOnly) return;
     // Centralized payment handling also covers direct lesson/special-content entry.
     const nativeFetch = window.fetch.bind(window);
     window.fetch = async (...args) => {
