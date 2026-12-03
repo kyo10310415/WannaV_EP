@@ -37,14 +37,16 @@ test('MP4進捗は表示中の再生だけactivityにし、再視聴も5%ごと�
   assert.deepEqual(calls.pop(), [100, false]);
 });
 
-function browser() {
+function browser({ deviceOnly = false, maxTouchPoints = 0 } = {}) {
   let time = 100000;
   const events = new Map();
   const calls = [];
   const add = (name, listener) => events.set(name, listener);
   const context = {
     Date: class extends Date { static now() { return time; } },
-    document: { visibilityState: 'visible', addEventListener: add },
+    document: { visibilityState: 'visible', addEventListener: add,
+      currentScript: { hasAttribute: name => deviceOnly && name === 'data-device-only' } },
+    navigator: { maxTouchPoints },
     addEventListener: add,
     localStorage: { getItem: () => 'test-token' },
     fetch: async (...args) => { calls.push(args); return { status: 201 }; },
@@ -79,4 +81,16 @@ test('再初期化でイベントを重複登録せず、初回PW変更前は記
   assert.equal(b.calls.length, 1);
   await b.events.get('focus')();
   assert.equal(b.calls.length, 1);
+});
+
+test('ツールページは端末のみ記録し、補助情報としてマルチタッチの有無を送れる', () => {
+  const b = browser({ deviceOnly: true, maxTouchPoints: 5 });
+  b.context.PortalSession.start({ role: '生徒' });
+  assert.equal(b.calls.length, 1);
+  assert.equal(b.calls[0][0], '/api/usage/device');
+  assert.equal(b.calls[0][1].headers['X-Portal-Multitouch'], '1');
+  const desktop = browser();
+  desktop.context.PortalSession.start({ role: '生徒' });
+  assert.equal(desktop.calls[0][0], '/api/usage/open');
+  assert.equal(desktop.calls[0][1].headers['X-Portal-Multitouch'], undefined);
 });

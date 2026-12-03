@@ -250,6 +250,46 @@ test('isolated PostgreSQL migration, visits, learning, payment and authorization
       } finally { db.query = realQuery; }
       now = null;
     });
+    await t.test('端末の最終利用と直近30日を日本時間で集計し、同じ区分の重複を除く', async () => {
+      await query('BEGIN');
+      const originalQuery = db.query;
+      try {
+        now = '2026-11-03T14:59:00Z'; // The day before the 30-day window, JST.
+        assert.equal(await AppUsage.recordDevice(1, 'unknown'), true);
+        now = '2026-11-03T15:00:00Z';
+        assert.equal(await AppUsage.recordDevice(3, 'tablet'), true);
+        assert.equal(await AppUsage.recordDevice(2, 'desktop'), false);
+        assert.equal((await query("SELECT COUNT(*)::integer AS n FROM portal_active_days WHERE activity_date='2026-11-04'")).rows[0].n, 0);
+        now = '2026-12-02T14:55:00Z';
+        assert.equal((await AppUsage.recordOpen(1, 'phone')).recorded, true);
+        now = '2026-12-02T15:00:00Z';
+        assert.equal((await AppUsage.recordOpen(1, 'phone')).recorded, false);
+        await Promise.all([AppUsage.recordDevice(3, 'desktop'), AppUsage.recordDevice(3, 'desktop')]);
+        now = '2026-12-02T15:01:00Z';
+        await AppUsage.recordActivity(1, 'tablet');
+        await AppUsage.recordDevice(3, 'unknown');
+        now = '2026-12-02T15:02:00Z';
+        assert.equal((await AppUsage.recordOpen(1, 'tablet')).recorded, false);
+        now = '2026-12-02T15:01:00Z';
+        await AppUsage.recordDevice(1, 'tablet');
+        assert.equal((await query("SELECT last_used_at FROM portal_device_days WHERE user_id=1 AND device_type='tablet'")).rows[0].last_used_at.toISOString(), '2026-12-02T15:02:00.000Z');
+        now = '2026-12-03T15:00:00Z'; // Tomorrow, JST.
+        await AppUsage.recordDevice(3, 'phone');
+        db.query = (sql, params) => query(sql.replaceAll('CURRENT_TIMESTAMP', "TIMESTAMPTZ '2026-12-02T15:05:00Z'"), params);
+        assert.equal((await Progress.getAllUsersProgress({ search: 'LOGIN-OVERRIDE' }))[0].last_device_type, 'tablet');
+        assert.deepEqual((await Progress.getAllUsersProgressSummary()).device_users_30d, {
+          phone: 1, tablet: 2, desktop: 1, unknown: 1
+        });
+        await query("UPDATE student_profiles SET status='休会' WHERE user_id=3");
+        assert.deepEqual((await Progress.getAllUsersProgressSummary()).device_users_30d, {
+          phone: 1, tablet: 1, desktop: 0, unknown: 0
+        });
+      } finally {
+        now = null;
+        db.query = originalQuery;
+        await query('ROLLBACK');
+      }
+    });
     await t.test('旧利用記録を持つ生徒の移行直後は重複しない', async () => {
       await query(`INSERT INTO app_usage_daily(user_id, usage_date, open_count, last_opened_at)
         VALUES (3, (NOW() AT TIME ZONE 'Asia/Tokyo')::date, 8, NOW())`);
@@ -519,7 +559,7 @@ test('isolated PostgreSQL migration, visits, learning, payment and authorization
       const jwt = require('jsonwebtoken');
       const app = express();
       app.use(express.json());
-      for (const route of ['lessons', 'progress', 'portal', 'usage', 'characters', 'students']) {
+      for (const route of ['lessons', 'progress', 'portal', 'usage', 'characters', 'students', 'admin']) {
         app.use('/api/' + route, require('../src/routes/' + route));
       }
       app.get('/uploads/test', require('../src/middleware/portalAccess').protectMedia, (req, res) => res.sendStatus(200));
@@ -538,13 +578,25 @@ test('isolated PostgreSQL migration, visits, learning, payment and authorization
         }
         assert.equal((await fetch(base + '/uploads/test')).status, 401);
         assert.equal((await fetch(base + '/uploads/test', { headers: { Cookie: 'portal_media=' + token } })).status, 403);
-        const usageResponse = await fetch(base + '/api/usage/open', {
-          method: 'POST', headers: { Authorization: 'Bearer ' + token }
+        const recordDevice = (path, jwtToken) => fetch(base + '/api/usage/' + path, {
+          method: 'POST', headers: { Authorization: 'Bearer ' + jwtToken, 'User-Agent': 'Mozilla/5.0 (iPhone) Mobile' }
         });
-        assert.equal(usageResponse.status, 403);
+        assert.equal((await recordDevice('open', token)).status, 403);
+        assert.equal((await recordDevice('device', token)).status, 403);
         assert.equal((await fetch(base + '/api/portal/links', { headers: { Authorization: 'Bearer ' + staff } })).status, 200);
         process.env.PAYMENT_ACCESS_CONTROL_ENABLED = 'false';
         assert.equal((await fetch(base + '/api/portal/links', { headers: { Authorization: 'Bearer ' + token } })).status, 200);
+        assert.equal((await recordDevice('device', staff)).status, 403);
+        assert.equal((await recordDevice('device', token)).status, 204);
+        const getProgress = jwtToken => fetch(base + '/api/admin/users/progress', { headers: { Authorization: 'Bearer ' + jwtToken } });
+        assert.equal((await getProgress(token)).status, 403);
+        const progress = await (await getProgress(staff)).json();
+        assert.equal(progress.users.find(student => student.id === 1).last_device_type, 'phone');
+        assert.equal(progress.summary.device_users_30d.phone, 1);
+        const sales = jwt.sign({ id: 2, role: 'セールス' }, process.env.JWT_SECRET);
+        const salesProgress = await (await getProgress(sales)).json();
+        assert.ok(salesProgress.users.every(student => !Object.hasOwn(student, 'last_device_type')));
+        assert.ok(!Object.hasOwn(salesProgress.summary, 'device_users_30d'));
         const savedActivity = AppUsage.recordActivity;
         const activityCalls = [];
         AppUsage.recordActivity = async id => activityCalls.push(id);

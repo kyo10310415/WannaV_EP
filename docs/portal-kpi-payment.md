@@ -19,6 +19,12 @@
 既存の動画離脱保存はBearerが送れないsendBeaconから認証付きkeepalive fetchに変更。
 クイズ合格済み教材でもMP4視聴率を保存し、iframe動画では小テストと独立した自己申告の視聴完了ボタンを用意する。
 
+### 利用端末
+
+生徒のダッシュボード・教材・特別コンテンツ・ツール画面で利用端末を記録します。ブラウザーの情報でスマホ・タブレット・PC・不明を推定し、生のUser-Agentや端末識別子は保存しません。ツール画面では端末だけを記録し、Portal SessionとActive Dayの集計は従来のままです。
+
+「生徒の進捗・利用状況」では、既存の一覧対象について生徒ごとの直近の記録を「最終利用端末」に表示します。直近30日は日本時間の今日と過去29日を含み、同じ生徒は端末区分ごとに1人です。複数区分を利用した生徒はそれぞれに含まれます。検索やページ切替で全体集計は変わりません。端末の保存は導入時点から始まり、過去データは未記録です。
+
 ## 3. 変更ファイル
 
 | ファイル | 変更理由 |
@@ -61,6 +67,7 @@ CREATE TABLE IF NOT EXISTS、ALTER TABLE ADD COLUMN IF NOT EXISTSを使用。
 
 - portal_visit_state：user_id主キー/FK、last_activity_at、visit_started_at、last_event_started_visit。
 - portal_active_days：user_id/FK、activity_date（日本時間）。主キー(user_id,activity_date)、日付・生徒の集計用インデックス。過去の日数を推測で埋めず、導入後から記録する。
+- portal_device_days：生徒・日本時間の日付・端末区分を主キーとし、同じ日の同じ端末区分の最終利用時刻を保持。日付範囲と生徒別の最新行にインデックスを追加。
 - student_payment_status：user_id/FK、student_number、payment_month、payment_status、is_paid、source_row、sync_error、synced_at、source_key。主キー(user_id,payment_month)。
 - payment_sync_state：source_key主キー、payment_month、last_success_at、last_attempt_at、last_error、issues(JSONB)。
 - user_progress.quiz_failed_attempts：NULL許容integer。既存受験履歴はNULLのまま。新規受験記録、または受験回数0からの初回以降だけ正確に蓄積。

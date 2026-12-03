@@ -216,9 +216,12 @@ router.get('/users/progress', auth, checkRole('管理者', 'クルー', 'セー�
       Progress.getAllUsersProgressSummary(),
     ]);
     const total = users[0]?.total_count || 0;
+    const showDevices = req.user.role === '管理者' || req.user.role === 'クルー';
+    const { device_users_30d, ...progressSummary } = summary;
     res.json({
-      users: users.map(({ total_count, ...user }) => user),
-      summary,
+      users: users.map(({ total_count, last_device_type, ...user }) =>
+        showDevices ? { ...user, last_device_type } : user),
+      summary: showDevices ? { ...progressSummary, device_users_30d } : progressSummary,
       pagination: {
         limit,
         offset,

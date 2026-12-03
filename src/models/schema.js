@@ -47,6 +47,18 @@ const createTables = async () => {
     `);
     await db.query(`CREATE INDEX IF NOT EXISTS idx_portal_active_days_date_user ON portal_active_days(activity_date, user_id)`);
 
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS portal_device_days (
+        user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+        activity_date DATE NOT NULL,
+        device_type TEXT NOT NULL CHECK (device_type IN ('phone', 'tablet', 'desktop', 'unknown')),
+        last_used_at TIMESTAMPTZ NOT NULL,
+        PRIMARY KEY (user_id, activity_date, device_type)
+      )
+    `);
+    await db.query(`CREATE INDEX IF NOT EXISTS idx_portal_device_days_date ON portal_device_days(activity_date, device_type, user_id)`);
+    await db.query(`CREATE INDEX IF NOT EXISTS idx_portal_device_days_latest ON portal_device_days(user_id, last_used_at DESC, device_type)`);
+
     // 日次の既存回数は保持し、visitの重複判定だけを独立させる。
     await db.query(`
       CREATE TABLE IF NOT EXISTS portal_visit_state (

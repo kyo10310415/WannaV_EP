@@ -5,6 +5,7 @@ const Lesson = require('../models/Lesson');
 const Progress = require('../models/Progress');
 const Quiz = require('../models/Quiz');
 const AppUsage = require('../models/AppUsage');
+const portalDevice = require('../utils/portalDevice');
 
 // 全レッスン取得（進捗付き）
 router.get('/', auth, async (req, res) => {
@@ -115,7 +116,7 @@ router.post('/:id/watch-progress', auth, async (req, res) => {
       const lesson = await Lesson.findById(lessonId);
       if (lesson?.content_type === 'video' && await Progress.canAccessLesson(req.user.id, lessonId)) {
         // Analytics failure must not prevent saving learning progress.
-        await AppUsage.recordActivity(req.user.id).catch(() => console.error('Playback activity update failed'));
+        await AppUsage.recordActivity(req.user.id, portalDevice(req)).catch(() => console.error('Playback activity update failed'));
       }
     }
 

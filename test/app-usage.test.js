@@ -5,6 +5,7 @@ const path = require('node:path');
 const db = require('../src/config/database');
 const AppUsage = require('../src/models/AppUsage');
 const Progress = require('../src/models/Progress');
+const portalDevice = require('../src/utils/portalDevice');
 
 const root = path.join(__dirname, '..');
 const read = relativePath => fs.readFileSync(path.join(root, relativePath), 'utf8');
@@ -20,18 +21,35 @@ test('生徒のアプリ表示回数を日本時間の日単位で加算する',
   };
 
   try {
-    const result = await AppUsage.recordOpen(42);
+    const result = await AppUsage.recordOpen(42, 'phone');
     assert.match(capturedSql, /INSERT INTO app_usage_daily/);
     assert.match(capturedSql, /AT TIME ZONE 'Asia\/Tokyo'/);
     assert.match(capturedSql, /WHERE id = \$1 AND role = '生徒'/);
     assert.match(capturedSql, /ON CONFLICT \(user_id, usage_date\)/);
     assert.match(capturedSql, /open_count = app_usage_daily\.open_count \+ 1/);
-    assert.deepEqual(capturedParams, [42, 60]);
+    assert.deepEqual(capturedParams, [42, 'phone', 60]);
     assert.match(capturedSql, /INSERT INTO portal_active_days/);
+    assert.match(capturedSql, /INSERT INTO portal_device_days/);
     assert.equal(result.open_count, 2);
   } finally {
     db.query = originalQuery;
   }
+});
+
+test('端末はスマホ・タブレット・PC・不明を区別し、iPadのデスクトップ表示を補完する', () => {
+  const classify = (agent, touch) => portalDevice({
+    get: name => name === 'User-Agent' ? agent : touch
+  });
+  assert.equal(classify('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile'), 'phone');
+  assert.equal(classify('Mozilla/5.0 (Linux; Android 15; Pixel) Chrome/140 Mobile'), 'phone');
+  assert.equal(classify('Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) Mobile'), 'tablet');
+  assert.equal(classify('Mozilla/5.0 (Linux; Android 15; Galaxy Tab) Chrome/140'), 'tablet');
+  const mac = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Version/18.0 Safari/605.1.15';
+  assert.equal(classify(mac, '1'), 'tablet');
+  assert.equal(classify(mac), 'desktop');
+  assert.equal(classify('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140', '1'), 'desktop');
+  assert.equal(classify('Mozilla/5.0 (Android 12; Android TV) Chrome/140'), 'unknown');
+  assert.equal(classify(undefined), 'unknown');
 });
 
 test('利用回数テーブルと集計用インデックスを作成する', () => {
@@ -86,6 +104,8 @@ test('ユーザー進捗管理画面に全体と生徒別の利用回数を表�
   assert.match(page, /user\.monthly_usage_count/);
   assert.match(page, /user\.active_today/);
   assert.match(page, /user\.monthly_active_days/);
+  assert.match(page, /<th>最終利用端末<\/th>/);
+  assert.match(page, /直近30日の端末別利用者数/);
 });
 
 test('Session境界は標準60分で設定変更でき、旧6時間設定を引き継がない', () => {

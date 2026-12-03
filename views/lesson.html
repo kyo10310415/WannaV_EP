@@ -465,7 +465,8 @@
                     method: 'POST',
                     headers: {
                         'Authorization': `Bearer ${token}`,
-                        'Content-Type': 'application/json'
+                        'Content-Type': 'application/json',
+                        ...PortalSession.deviceHeaders()
                     },
                     body: JSON.stringify({ percent, playbackActive })
                 });

@@ -52,6 +52,7 @@
     <script>
         const API_URL = '/api';
         const PAGE_SIZE = 50;
+        const DEVICE_LABELS = { phone: 'スマホ', tablet: 'タブレット', desktop: 'PC', unknown: '不明' };
         let currentOffset = 0;
         let currentSearch = '';
         let progressRequest = 0;
@@ -124,7 +125,7 @@
             const progressData = payload.users || [];
             const summaryData = payload.summary || {};
 
-            let html = '<div style="overflow-x:auto"><table class="table"><thead><tr><th>生徒名</th><th>メール</th><th>契約ステータス</th><th>本日の利用</th><th>今月の利用</th><th>進捗率</th><th>完了 / 総数</th><th>最終活動</th><th>学習状況</th></tr></thead><tbody>';
+            let html = '<div style="overflow-x:auto"><table class="table"><thead><tr><th>生徒名</th><th>メール</th><th>契約ステータス</th><th>本日の利用</th><th>今月の利用</th><th>最終利用端末</th><th>進捗率</th><th>完了 / 総数</th><th>最終活動</th><th>学習状況</th></tr></thead><tbody>';
 
             progressData.forEach(user => {
                 const percentage = Math.round(user.completion_percentage || 0);
@@ -133,6 +134,8 @@
                     '未受講';
                 const learning = learningStatusPresentation(user.learning_status);
                 const contract = escHtml(user.contract_status || '未設定');
+                const lastDevice = Object.hasOwn(DEVICE_LABELS, user.last_device_type) ?
+                    DEVICE_LABELS[user.last_device_type] : '未記録';
 
                 html += `
                     <tr style="${user.learning_status === '要注意' || user.learning_status === '非アクティブ' ? 'background: rgba(243, 156, 18, 0.1);' : ''}">
@@ -141,6 +144,7 @@
                         <td><strong>${contract}</strong></td>
                         <td><strong>${Number(user.daily_usage_count) || 0}回</strong><br><small>Active Day：${user.active_today ? '利用あり' : '利用なし'}</small></td>
                         <td><strong>${Number(user.monthly_usage_count) || 0}回</strong><br><small>Active Day：${Number(user.monthly_active_days) || 0}日</small></td>
+                        <td>${lastDevice}</td>
                         <td>
                             <div style="display: flex; align-items: center; gap: 10px;">
                                 <button type="button" class="progress-bar" style="width:150px;height:25px;cursor:pointer" onclick="openCourseProgress(${Number(user.id)})" aria-label="コース別進捗を表示">
@@ -165,7 +169,7 @@
                 `;
             });
 
-            if (!progressData.length) html += '<tr><td colspan="9">対象の生徒がいません</td></tr>';
+            if (!progressData.length) html += '<tr><td colspan="10">対象の生徒がいません</td></tr>';
             html += '</tbody></table></div>';
 
             const summary = `
@@ -224,7 +228,22 @@
                 </div>
             `;
 
-            container.innerHTML = summary + html;
+            const deviceCounts = summaryData.device_users_30d || {};
+            const deviceSummary = `
+                <section aria-labelledby="device-usage-title" style="margin-bottom:30px;">
+                    <h3 id="device-usage-title">直近30日の端末別利用者数</h3>
+                    <p style="color:var(--gray-text);margin:8px 0 16px;">日本時間の今日を含む30日間。同じ生徒は端末区分ごとに1人として数えます。</p>
+                    <div class="dashboard-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,124px),1fr));gap:12px;">
+                        ${Object.entries(DEVICE_LABELS).map(([type, label]) => `
+                            <div class="stat-card" style="padding:16px 10px;">
+                                <div class="stat-value">${Number(deviceCounts[type]) || 0}</div>
+                                <div class="stat-label">${label}（人）</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </section>
+            `;
+            container.innerHTML = summary + deviceSummary + html;
             renderPagination(payload.pagination || {});
         }
 
