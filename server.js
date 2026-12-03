@@ -6,6 +6,7 @@ const fs = require('fs');
 const { createTables } = require('./src/models/schema');
 const { startAllSchedulers } = require('./src/utils/scheduler');
 const User = require('./src/models/User');
+const { legacyToolsEnabled } = require('./src/config/toolAvailability');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -68,12 +69,19 @@ app.use('/api/tools/youtube-analyst', require('./src/routes/tools').createToolRo
 app.use('/api/tools/youtube-game-strategy', require('./src/routes/tools').createToolRouter('youtube-game-strategy'));
 app.use('/api/tools', require('./src/routes/tools'));
 app.get('/tools', (_req, res) => res.sendFile(path.join(__dirname, 'views', 'tools.html')));
-app.get('/tools/obs-master', (_req, res) => res.sendFile(path.join(__dirname, 'views', 'obs-master.html')));
-app.get('/tools/vtube-studio', (_req, res) => res.sendFile(path.join(__dirname, 'views', 'vtube-studio-master.html')));
-app.get('/tools/streaming-gear', (_req, res) => res.sendFile(path.join(__dirname, 'views', 'streaming-gear.html')));
-app.get('/tools/kanau', (_req, res) => res.sendFile(path.join(__dirname, 'views', 'kanau.html')));
-app.get('/tools/youtube-analyst', (_req, res) => res.sendFile(path.join(__dirname, 'views', 'youtube-analyst.html')));
-app.get('/tools/youtube-game-strategy', (_req, res) => res.sendFile(path.join(__dirname, 'views', 'youtube-game-strategy.html')));
+function legacyToolPage(view) {
+  return (_req, res) => {
+    res.set('Cache-Control', 'no-store');
+    if (!legacyToolsEnabled()) return res.redirect('/tools');
+    res.sendFile(path.join(__dirname, 'views', view));
+  };
+}
+app.get('/tools/obs-master', legacyToolPage('obs-master.html'));
+app.get('/tools/vtube-studio', legacyToolPage('vtube-studio-master.html'));
+app.get('/tools/streaming-gear', legacyToolPage('streaming-gear.html'));
+app.get('/tools/kanau', legacyToolPage('kanau.html'));
+app.get('/tools/youtube-analyst', legacyToolPage('youtube-analyst.html'));
+app.get('/tools/youtube-game-strategy', legacyToolPage('youtube-game-strategy.html'));
 
 // Serve HTML pages
 app.get('/', (req, res) => {

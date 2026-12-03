@@ -35,29 +35,19 @@
   border-radius: 20px;
   overflow: hidden;
   box-shadow: 0 10px 30px #0003;
-  transition: transform .18s, border-color .18s;
 }
 
-.tool-catalog-card:hover {
-  transform: translateY(-4px);
+.tool-catalog-card:focus-within {
   border-color: var(--accent-cyan);
 }
 
-.tool-catalog-link {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  color: var(--light-text);
-  text-decoration: none;
-}
-
-.tool-catalog-link:focus-visible,
+.tool-legacy-link:focus-visible,
 .tool-chatgpt-actions .btn:focus-visible {
   outline: 3px solid var(--accent-cyan);
-  outline-offset: -4px;
+  outline-offset: 2px;
 }
 
-.tool-catalog-link img {
+.tool-catalog-card img {
   display: block;
   width: 100%;
   height: auto;
@@ -82,27 +72,25 @@
   color: var(--gray-text);
 }
 
-.tool-catalog-tag,
-.tool-catalog-action {
+.tool-catalog-tag {
   color: #8de9ff;
   font-weight: 700;
-}
-
-.tool-catalog-tag {
   font-size: 13px;
 }
 
-.tool-catalog-action {
-  margin-top: auto;
-  padding-top: 10px;
+.tool-legacy-link {
+  align-self: flex-start;
+  margin: 0 24px 18px;
+  color: var(--gray-text);
+  font-size: 13px;
+  text-underline-offset: .2em;
 }
 
 .tool-chatgpt-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 16px 24px;
-  border-top: 1px solid #426782;
+  padding: 0 24px 16px;
 }
 
 .tool-chatgpt-actions .btn {
@@ -116,6 +104,11 @@
   font-size: 14px;
   font-weight: 700;
   color: var(--light-text);
+}
+
+.tool-chatgpt-actions .tool-prompt-button {
+  background: #8de9ff;
+  color: var(--dark-bg);
 }
 
 .tool-chatgpt-actions .tool-copy-status {
@@ -211,11 +204,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tool-catalog-card {
+  .tool-chatgpt-actions .btn {
     transition: none;
   }
 
-  .tool-catalog-card:hover,
   .tool-chatgpt-actions .btn:hover {
     transform: none;
   }
