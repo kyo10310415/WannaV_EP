@@ -1,5 +1,6 @@
 const express=require('express'),multer=require('multer'),{randomUUID}=require('crypto');
 const db=require('../config/database'),{auth,checkRole}=require('../middleware/auth'),obs=require('../services/obsMaster'),pricing=require('../services/toolPricing'),exchange=require('../services/toolExchangeRate'),budget=require('../services/toolBudget');
+const {legacyToolsEnabled}=require('../config/toolAvailability');
 const active=new Set();
 function createToolRouter(toolKey='obs-master') {
 const definitions={
@@ -16,6 +17,11 @@ const isKanau=toolKey==='kanau';
 const isYoutube=toolKey==='youtube-analyst',isGame=toolKey==='youtube-game-strategy',fileLimit=isYoutube||isGame?3:2;
 const router=express.Router();router.use(auth,checkRole('生徒','管理者','クルー','セールス'));
 router.use((_q,r,n)=>{r.set('Cache-Control','no-store');n();});
+if(toolKey==='obs-master') router.get('/catalog-status',(_q,r)=>r.json({legacyEnabled:legacyToolsEnabled()}));
+router.use(['/config','/threads','/attachments'],(_q,r,n)=>{
+  if(legacyToolsEnabled()) return n();
+  r.status(410).json({code:'LEGACY_TOOLS_ENDED',error:'WannaVの旧ツールは提供を終了しました。ツール一覧からご自身のChatGPTをご利用ください。'});
+});
 const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:2*1024*1024,files:fileLimit,fields:isYoutube?4:3,fieldSize:24000,parts:isYoutube||isGame?7:5,fieldArrayIndexLimit:10}}).array('attachments',fileLimit);
 const uuid=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
 const fail=(status,message)=>Object.assign(new Error(message),{status});

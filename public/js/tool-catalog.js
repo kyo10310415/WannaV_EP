@@ -3,6 +3,7 @@
   if(!token){window.location.href='/';return;}
   const catalog=document.getElementById('tool-catalog');
   const catalogStatus=document.getElementById('catalog-status');
+  const headers={Authorization:'Bearer '+token};
 
   catalog.addEventListener('click',async event=>{
     const button=event.target.closest('button[data-prompt]');
@@ -26,7 +27,7 @@
     }
   });
 
-  fetch('/api/auth/me',{headers:{Authorization:'Bearer '+token}}).then(async response=>{
+  fetch('/api/auth/me',{headers}).then(async response=>{
     if(!response.ok) throw new Error('ログイン情報を確認できません。再度ログインしてください。');
     const user=await response.json();
     if(user.needsPasswordChange){window.location.href='/';return;}
@@ -34,5 +35,13 @@
     catalogStatus.textContent='';
     catalog.hidden=false;
     globalThis.PortalSession?.start(user);
+    try{
+      const availability=await fetch('/api/tools/catalog-status',{headers});
+      if(availability.ok&&(await availability.json()).legacyEnabled===true){
+        catalog.querySelectorAll('.tool-legacy-link').forEach(link=>{link.hidden=false;});
+      }
+    }catch{
+      // The ChatGPT actions work independently of the legacy tools.
+    }
   }).catch(error=>{catalogStatus.textContent=error.message;});
 })();

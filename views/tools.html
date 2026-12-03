@@ -3,75 +3,69 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ツール - WannaV ポータル</title><link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/tool-catalog.css"></head>
 <body><header class="header"><div class="header-content"><h1 class="logo">🧰 ツール</h1><a class="btn btn-secondary" href="/dashboard">ダッシュボードへ</a></div></header>
-<main class="container"><section class="card"><h2>配信・活動をサポートするツール</h2><p>使いたいツールを選んでください。</p><p id="catalog-status" role="status">ログイン状態を確認しています…</p></section>
+<main class="container"><section class="card"><h2>配信・活動をサポートするツール</h2><p>各ツールはご自身のChatGPTでご利用ください。</p><p id="catalog-status" role="status">ログイン状態を確認しています…</p></section>
 <div id="tool-catalog" hidden>
-<p class="tool-catalog-intro">自分のChatGPTで使うときは、カードからプロンプトをコピーし、新規チャットに貼り付けてください。<a href="#chatgpt-project-guide">プロジェクトに保存する手順</a></p>
+<p class="tool-catalog-intro">使いたいツールのプロンプトをコピーし、ChatGPTの新規チャットに貼り付けてください。<a href="#chatgpt-project-guide">プロジェクトに保存する手順</a></p>
 <div class="tool-catalog">
 <article class="tool-catalog-card">
-<a href="/tools/obs-master" class="tool-catalog-link" aria-labelledby="obs-card-title">
 <img src="/images/tools/obs-master.webp" alt="男性VTuberが配信をサポートする、OBSマスターのサムネイル" width="1280" height="720" decoding="async">
-<div class="tool-catalog-card-body"><span class="tool-catalog-tag">配信サポート</span><h2 id="obs-card-title">OBSマスター</h2><p>画面が映らない、音が出ない…。OBSの困りごとを、画像やログを使って一緒に解決します。</p><span class="tool-catalog-action">相談ページを開く →</span></div>
-</a>
+<div class="tool-catalog-card-body"><span class="tool-catalog-tag">配信サポート</span><h2 id="obs-card-title">OBSマスター</h2><p>画面が映らない、音が出ない…。OBSの困りごとを、画像やログを使って一緒に解決します。</p></div>
 <div class="tool-chatgpt-actions">
-<button class="btn btn-secondary" type="button" data-prompt="obs-master" aria-describedby="obs-card-title">プロンプトをコピー</button>
+<button class="btn tool-prompt-button" type="button" data-prompt="obs-master" aria-describedby="obs-card-title">プロンプトをコピー</button>
 <a class="btn btn-secondary" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" aria-describedby="obs-card-title">ChatGPTを開く</a>
 <p class="tool-copy-status" role="status"></p>
 </div>
+<a href="/tools/obs-master" class="tool-legacy-link" aria-describedby="obs-card-title" hidden>WannaVの旧ツールを開く（移行期間中）</a>
 </article>
 <article class="tool-catalog-card">
-<a href="/tools/vtube-studio" class="tool-catalog-link" aria-labelledby="vts-card-title">
 <img src="/images/tools/vtube-studio-master.webp" alt="大人っぽい男性とVTube Studioマスターの文字が入ったサムネイル" width="1280" height="720" decoding="async">
-<div class="tool-catalog-card-body"><span class="tool-catalog-tag">モデル・トラッキングサポート</span><h2 id="vts-card-title">VTube Studioマスター</h2><p>モデルの読み込み、顔のトラッキング、スマホとの接続など、VTube Studioの困りごとを一緒に解決します。</p><span class="tool-catalog-action">相談ページを開く →</span></div>
-</a>
+<div class="tool-catalog-card-body"><span class="tool-catalog-tag">モデル・トラッキングサポート</span><h2 id="vts-card-title">VTube Studioマスター</h2><p>モデルの読み込み、顔のトラッキング、スマホとの接続など、VTube Studioの困りごとを一緒に解決します。</p></div>
 <div class="tool-chatgpt-actions">
-<button class="btn btn-secondary" type="button" data-prompt="vtube-studio" aria-describedby="vts-card-title">プロンプトをコピー</button>
+<button class="btn tool-prompt-button" type="button" data-prompt="vtube-studio" aria-describedby="vts-card-title">プロンプトをコピー</button>
 <a class="btn btn-secondary" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" aria-describedby="vts-card-title">ChatGPTを開く</a>
 <p class="tool-copy-status" role="status"></p>
 </div>
+<a href="/tools/vtube-studio" class="tool-legacy-link" aria-describedby="vts-card-title" hidden>WannaVの旧ツールを開く（移行期間中）</a>
 </article>
 <article class="tool-catalog-card">
-<a href="/tools/streaming-gear" class="tool-catalog-link" aria-labelledby="gear-card-title">
 <img src="/images/tools/streaming-gear-concierge.webp" alt="中性的な若い男性VTuberと配信機材コンシェルジュの文字が入ったサムネイル" width="1280" height="720" decoding="async">
-<div class="tool-catalog-card-body"><span class="tool-catalog-tag">配信機材の選び方・使い方</span><h2 id="gear-card-title">配信機材コンシェルジュ</h2><p>用途・予算に合うPCやマイクなどを、必要スペックと商品候補で分かりやすく比較します。</p><span class="tool-catalog-action">相談ページを開く →</span></div>
-</a>
+<div class="tool-catalog-card-body"><span class="tool-catalog-tag">配信機材の選び方・使い方</span><h2 id="gear-card-title">配信機材コンシェルジュ</h2><p>用途・予算に合うPCやマイクなどを、必要スペックと商品候補で分かりやすく比較します。</p></div>
 <div class="tool-chatgpt-actions">
-<button class="btn btn-secondary" type="button" data-prompt="streaming-gear" aria-describedby="gear-card-title">プロンプトをコピー</button>
+<button class="btn tool-prompt-button" type="button" data-prompt="streaming-gear" aria-describedby="gear-card-title">プロンプトをコピー</button>
 <a class="btn btn-secondary" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" aria-describedby="gear-card-title">ChatGPTを開く</a>
 <p class="tool-copy-status" role="status"></p>
 </div>
+<a href="/tools/streaming-gear" class="tool-legacy-link" aria-describedby="gear-card-title" hidden>WannaVの旧ツールを開く（移行期間中）</a>
 </article>
 <article class="tool-catalog-card">
-<a href="/tools/kanau" class="tool-catalog-link" aria-labelledby="kanau-card-title">
 <img src="/images/tools/kanau.webp" alt="可愛らしい女性VTuberとかなうさんの文字が入ったサムネイル" width="1280" height="720" decoding="async">
-<div class="tool-catalog-card-body"><span class="tool-catalog-tag">立ち絵からイラスト制作</span><h2 id="kanau-card-title">かなうさん</h2><p>立ち絵と希望のデザインを送って、サムネイルや投稿用のイラストを作成・ダウンロードできます。</p><span class="tool-catalog-action">制作ページを開く →</span></div>
-</a>
+<div class="tool-catalog-card-body"><span class="tool-catalog-tag">立ち絵からイラスト制作</span><h2 id="kanau-card-title">かなうさん</h2><p>立ち絵と希望のデザインを送って、サムネイルや投稿用のイラストを作成・ダウンロードできます。</p></div>
 <div class="tool-chatgpt-actions">
-<button class="btn btn-secondary" type="button" data-prompt="kanau" aria-describedby="kanau-card-title">プロンプトをコピー</button>
+<button class="btn tool-prompt-button" type="button" data-prompt="kanau" aria-describedby="kanau-card-title">プロンプトをコピー</button>
 <a class="btn btn-secondary" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" aria-describedby="kanau-card-title">ChatGPTを開く</a>
 <p class="tool-copy-status" role="status"></p>
 </div>
+<a href="/tools/kanau" class="tool-legacy-link" aria-describedby="kanau-card-title" hidden>WannaVの旧ツールを開く（移行期間中）</a>
 </article>
 <article class="tool-catalog-card">
-<a href="/tools/youtube-analyst" class="tool-catalog-link" aria-labelledby="youtube-card-title">
 <img src="/images/tools/youtube-analyst.webp" alt="眼鏡をかけた大人っぽい女性VTuber、YouTubeアナリティクス分析官のサムネイル" width="1280" height="720" decoding="async">
-<div class="tool-catalog-card-body"><span class="tool-catalog-tag">データ分析・成長アクション</span><h2 id="youtube-card-title">YouTubeアナリティクス分析官</h2><p>数値やCSV・サムネイルから強みと改善点を整理。次のアクションと改善サムネイル作成をサポートします。</p><span class="tool-catalog-action">分析ページを開く →</span></div>
-</a>
+<div class="tool-catalog-card-body"><span class="tool-catalog-tag">データ分析・成長アクション</span><h2 id="youtube-card-title">YouTubeアナリティクス分析官</h2><p>数値やCSV・サムネイルから強みと改善点を整理。次のアクションと改善サムネイル作成をサポートします。</p></div>
 <div class="tool-chatgpt-actions">
-<button class="btn btn-secondary" type="button" data-prompt="youtube-analyst" aria-describedby="youtube-card-title">プロンプトをコピー</button>
+<button class="btn tool-prompt-button" type="button" data-prompt="youtube-analyst" aria-describedby="youtube-card-title">プロンプトをコピー</button>
 <a class="btn btn-secondary" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" aria-describedby="youtube-card-title">ChatGPTを開く</a>
 <p class="tool-copy-status" role="status"></p>
 </div>
+<a href="/tools/youtube-analyst" class="tool-legacy-link" aria-describedby="youtube-card-title" hidden>WannaVの旧ツールを開く（移行期間中）</a>
 </article>
 <article class="tool-catalog-card">
-<a href="/tools/youtube-game-strategy" class="tool-catalog-link" aria-labelledby="game-card-title">
 <img src="/images/tools/youtube-game-strategy.webp" alt="ゲームをしている女性VTuber、YouTubeゲーム配信 戦略分析官のサムネイル" width="1280" height="720" decoding="async">
-<div class="tool-catalog-card-body"><span class="tool-catalog-tag">ゲーム配信戦略・新規ゲーム探索</span><h2 id="game-card-title">YouTubeゲーム配信 戦略分析官</h2><p>チャンネルURLとAnalyticsのCSV3種類から過去実績を分析。次の施策や、相性のよい配信ゲームを調査します。</p><span class="tool-catalog-action">戦略分析ページを開く →</span></div>
-</a>
+<div class="tool-catalog-card-body"><span class="tool-catalog-tag">ゲーム配信戦略・新規ゲーム探索</span><h2 id="game-card-title">YouTubeゲーム配信 戦略分析官</h2><p>チャンネルURLとAnalyticsのCSV3種類から過去実績を分析。次の施策や、相性のよい配信ゲームを調査します。</p></div>
 <div class="tool-chatgpt-actions">
-<button class="btn btn-secondary" type="button" data-prompt="youtube-game-strategy" aria-describedby="game-card-title">プロンプトをコピー</button>
+<button class="btn tool-prompt-button" type="button" data-prompt="youtube-game-strategy" aria-describedby="game-card-title">プロンプトをコピー</button>
 <a class="btn btn-secondary" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" aria-describedby="game-card-title">ChatGPTを開く</a>
 <p class="tool-copy-status" role="status"></p>
 </div>
+<a href="/tools/youtube-game-strategy" class="tool-legacy-link" aria-describedby="game-card-title" hidden>WannaVの旧ツールを開く（移行期間中）</a>
 </article>
 </div>
 
