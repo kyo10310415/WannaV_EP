@@ -45,7 +45,7 @@
       badges.append(trophy);
     }
     collection.id='journey-titles';collection.append(badges,el('small','称号とXPは現在の通常レッスンの完了記録から表示するよ。教材追加・削除や再受験で記録が変わると再計算されるよ。'));
-    deck.append(quest,collection);host.append(deck);
+    quest.id='journey-mission';deck.append(quest,collection);host.append(deck);
   }
   function studio(host,lessons) {
     const value=growth(lessons);
@@ -133,6 +133,30 @@
       });
     }
   }
+  function gameHome(user,lessons,host) {
+    const value=growth(lessons),next=recommendation(lessons);
+    const scene=el('section',undefined,'game-home');scene.setAttribute('aria-label','配信スタジオ・ホーム');
+    const hud=el('div',undefined,'game-hud');
+    const profile=el('div',undefined,'game-profile');profile.append(el('span','W','game-emblem'),el('strong',user.name || 'クリエイター'),el('span','Lv. '+value.level,'game-level'));
+    const progress=el('div',undefined,'game-progress');progress.append(el('span','学習クリア '+value.completed+' / '+lessons.length));
+    const meter=el('progress');meter.max=lessons.length || 1;meter.value=value.completed;meter.setAttribute('aria-label','通常レッスンの完了数');progress.append(meter);
+    hud.append(profile,progress);scene.append(hud);
+    const character=el('img',undefined,'game-navigator');character.src='/images/student-studio/navigator.webp';character.alt='';character.decoding='async';character.setAttribute('aria-hidden','true');scene.append(character);
+    const menu=el('nav',undefined,'game-menu');menu.setAttribute('aria-label','スタジオメニュー');
+    for(const [art,label,href,cls] of [['mission','ミッション','#journey-mission','mission'],['events','イベント','#portal-links','events'],['profile','マイページ','#studio-profile','profile']]) {
+      const link=el('a',undefined,'game-menu-link game-menu-'+cls);link.href=href;link.setAttribute('aria-label',label);
+      const icon=el('span',undefined,'game-art');icon.setAttribute('data-art',art);icon.setAttribute('aria-hidden','true');link.append(icon,el('strong',label,'game-readable-label'));menu.append(link);
+    }
+    scene.append(menu);
+    const speech=el('div',undefined,'game-speech');speech.append(el('small','STUDIO NAVIGATOR'),el('strong',value.completed?'おかえり！ 今日も一歩、進もう。':'ようこそ！ キミの物語をはじめよう。'),el('span','小さな「できた！」が、未来のキミをつくるよ。'));scene.append(speech);
+    const actions=el('div',undefined,'game-actions');
+    const valid=next.lesson && Number.isSafeInteger(Number(next.lesson.id)) && Number(next.lesson.id)>0;
+    const quest=el('a',undefined,'game-quest');quest.href=valid?'/lesson/'+Number(next.lesson.id):'/dashboard#lessons-container';
+    const questArt=el('img',undefined,'game-quest-lettering');questArt.src='/images/student-studio/quest-title.webp';questArt.alt='';questArt.setAttribute('aria-hidden','true');
+    quest.append(questArt,el('strong',valid?(next.resuming?'続きから再開しよう':'レッスンをはじめる'):'レッスン一覧を開く','game-readable-label'),el('span',valid?next.lesson.title:!lessons.length?'教材の公開を待っていてね':lessons.every(item=>item.completed===true)?'全レッスンクリア！ 復習もできるよ':'解禁状況をチェックしよう'));actions.append(quest);
+    const special=el('a',undefined,'game-special');special.href='/special-contents';special.setAttribute('aria-label','スペシャルコンテンツ');
+    const specialArt=el('img');specialArt.src='/images/student-studio/special-banner.webp';specialArt.alt='';specialArt.setAttribute('aria-hidden','true');special.append(specialArt,el('strong','スペシャルコンテンツ','game-readable-label'));actions.append(special);scene.append(actions);host.append(scene);
+  }
   function dashboard(user,lessons,data) {
     if(!student(user)) return;
     const host=document.getElementById('student-journey-home');host.replaceChildren();
@@ -155,14 +179,15 @@
     host.hidden=false;
     const copy=el('div',undefined,'journey-hero-copy');copy.append(...host.children);host.replaceChildren(copy);
     studio(host,lessons);const shortcuts=el('nav',undefined,'app-shortcuts');shortcuts.setAttribute('aria-label','学習ショートカット');for(const [title,href,detail]of [['学習を進める','/dashboard#lessons-container','コース・レッスン'],['制作をサポート','/tools','6つのAIツール'],['もっと広げる','/special-contents','スペシャルコンテンツ']]){const link=el('a');link.href=href;link.append(el('strong',title),el('small',detail),el('span','↗'));shortcuts.append(link);}host.append(shortcuts);
-    missions(host,lessons);
+    missions(host,lessons);gameHome(user,lessons,host);
     const main=document.querySelector?.('.dashboard-main');if(main) main.prepend(host);
     const heading=document.getElementById('lessons-container')?.parentElement?.querySelector('h2');
     document.getElementById('lessons-container')?.parentElement?.setAttribute?.('data-app-learning','');
     if(heading?.tagName==='H2') heading.textContent='🎮 クエストボード / コース別レッスン';
     decorate(user,lessons,document.getElementById('lessons-container'),data.progress || []);
     stageMap(user,lessons,document.getElementById('lessons-container'));
-    if(typeof location!=='undefined'&&['#lessons-container','#journey-titles'].includes(location.hash))document.getElementById(location.hash.slice(1))?.scrollIntoView?.({block:'start'});
+    if(typeof location!=='undefined'&&['#lessons-container','#journey-titles'].includes(location.hash))(document.querySelector?.('.studio-page-shell') || document.getElementById(location.hash.slice(1)))?.scrollIntoView?.({block:'start'});
+    api.previewContext={kind:'dashboard',user,lessons};root?.PreviewJourney?.refresh(api.previewContext);
   }
   function lesson(user,item,questions,confirmed) {
     if(!student(user)) return;
@@ -178,6 +203,7 @@
     let note=document.getElementById('journey-completion-note');
     if(!note) {note=el('p',undefined,'journey-completion-note');note.id='journey-completion-note';document.getElementById('completion-section').append(note);}
     note.textContent=completed ? '🎉 QUEST CLEAR！ ナイスチャレンジ！ できることが、またひとつ増えたね。ダッシュボードから次の冒険へ！' : '';
+    api.previewContext={kind:'lesson',user,item,questions,confirmed};root?.PreviewJourney?.refresh(api.previewContext);
   }
   function safe(fn) {return (...args)=>{try{return fn(...args);}catch(_){/* Additions must never interrupt the existing lesson flow. */}};}
   const api={state,recommendation,growth,milestones,dashboard:safe(dashboard),decorate:safe(decorate),lesson:safe(lesson),quiz:safe(quiz)};

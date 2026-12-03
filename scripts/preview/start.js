@@ -6,6 +6,8 @@ async function main() {
   const args=process.argv.slice(2),option=name=>args.includes(name) ? args[args.indexOf(name)+1] : null;
   const appRoot=path.resolve(option('--app') || path.join(__dirname,'../..'));
   const mode=option('--mode') || 'candidate';if(!['candidate','baseline'].includes(mode)) throw new Error('Mode must be candidate or baseline');
+  const scenario=option('--scenario') || 'standard';if(!['standard','empty','locked'].includes(scenario))throw Error('Unknown preview scenario');
+  const resetJourney=args.includes('--reset-journey');
   const port=Number(option('--port') || (mode==='baseline'?3101:3102));if(!Number.isInteger(port) || port<1024 || port>65535) throw new Error('Invalid local port');
   if(process.env.RENDER || process.env.NODE_ENV==='production' || process.env.CI) throw new Error('Local preview cannot run in deployment/CI');
   const modulePath=process.env.PGLITE_PREVIEW_MODULE || path.join(os.tmpdir(),'wannav-pg-verification/node_modules/@electric-sql/pglite');
@@ -44,17 +46,23 @@ async function main() {
       if(req.headers.host!==`127.0.0.1:${port}` || (req.headers.origin && req.headers.origin!==origin) || req.headers['sec-fetch-site']==='cross-site') return res.sendStatus(403);
       res.set('X-Preview-Environment','isolated-local');res.set('Cache-Control','no-store');next();
     });
+    if(mode==='candidate'){
+      require('./traffic').install(app,{appRoot,root});
+      require('./journey').install(app,express,{appRoot,root,mode:scenario==='standard'?mode:mode+'-'+scenario,db,reset:resetJourney});
+    }
     app.get('/preview-material',(req,res)=>res.type('text/plain').send('テスト環境：外部リンク教材の代わりのローカルページです。'));
     app.use((req,res,next)=>{
       const sendFile=res.sendFile.bind(res);res.sendFile=(file,...rest)=>{
         if(path.extname(file)==='.html' && path.dirname(file)===path.join(appRoot,'views')) {
-          const html=fs.readFileSync(file,'utf8').replace(/<body([^>]*)>/,`<body$1><div role="note" style="background:#763928;color:#fff;padding:10px 16px;text-align:center;font-size:16px;">テスト環境 / ${mode==='baseline'?'変更前':'変更後'} / ダミーデータのみ・AIはデモ応答・外部送信停止 / 再起動で初期化</div>`);
-          return res.type('html').send(html);
+          const html=fs.readFileSync(file,'utf8').replace(/<body([^>]*)>/,`<body$1><div role="note" style="background:#763928;color:#fff;padding:10px 16px;text-align:center;font-size:16px;">テスト環境 / ${mode==='baseline'?'変更前':'変更後'} / ダミーデータのみ・AIはデモ応答・外部送信停止</div>`);
+          const journey=mode==='candidate' ? html.replace('</head>','<link rel="stylesheet" href="/css/preview-journey.css"><script defer src="/js/preview-journey.js"></script></head>') : html;
+          return res.type('html').send(journey);
         }
         return sendFile(file,...rest);
       };next();
     });
-    const listen=app.listen.bind(app);app.listen=(ignoredPort,ignoredHost,callback)=>listen(port,'127.0.0.1',()=>{
+    const listen=app.listen.bind(app);app.listen=(ignoredPort,ignoredHost,callback)=>listen(port,'127.0.0.1',async()=>{
+      await fixtures.scenario(db,scenario);
       console.log(`LOCAL_PREVIEW_READY ${origin} (${mode})`);
       console.log('DB=in-memory PGlite; production DB/storage/credentials=absent; network=loopback only');
       console.log(`Credentials file (do not share): ${path.join(root,'accounts.private.json')}`);

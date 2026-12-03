@@ -91,3 +91,280 @@
  .student-app-mode #lesson-title{font-size:24px;line-height:1.5}.student-app-mode #quiz-section>h2{font-size:20px;line-height:1.6}.student-app-mode .quiz-question h3{font-size:18px;line-height:1.6}
 }
 .student-app-mode .tool-intro>.tool-about{grid-column:1;grid-row:2;min-width:0}.student-app-mode .tool-about summary{font-size:14px;min-height:44px;line-height:1.7;cursor:pointer;color:#cbd7ef}.student-app-mode .tool-about p{font-size:15px;line-height:1.8;margin:8px 0 12px}.student-app-mode .tool-intro>.tool-about>summary:focus-visible{outline:3px solid var(--app-mint);outline-offset:3px}
+
+/* Light studio theme — student-only presentation; existing learning rules stay intact. */
+.student-app-mode{
+ --app-bg:#f5f7fc;--app-panel:#ffffff;--app-line:#dce4ef;--app-muted:#53647b;
+ --app-mint:#087d72;--app-purple:#7053bc;--light-text:#22334b;--gray-text:#53647b;
+ --card-bg:#ffffff;--dark-bg:#f5f7fc;--darker-bg:#eef3fa;--mid-bg:#edf2f8;
+ --primary-blue:#405ec0;--primary-blue-light:#4056ad;--primary-blue-dark:#314a96;
+ --accent-cyan:#087f86;--accent-teal:#087d72;--primary-purple:#7053bc;
+ --success:#187443;--warning:#8b5c0c;--danger:#b3354d;
+ color:#22334b;color-scheme:light;
+ background:radial-gradient(ellipse at 12% 0,#e7f7f1 0,transparent 38%),radial-gradient(ellipse at 95% 10%,#eeebff 0,transparent 38%),#f5f7fc;
+}
+.student-app-mode>div[role=note]{background:#e3edf8!important;color:#354e6c!important;border-bottom:1px solid #cbd9e8}
+.student-app-mode .app-topbar{background:#ffffffde;border-bottom:1px solid #e0e7f0;backdrop-filter:blur(16px);border-radius:0 0 24px 24px;padding-top:18px;padding-bottom:18px}
+.student-app-mode .app-brand{color:#273956}.student-app-mode .app-brand-name{letter-spacing:-.04em}
+.student-app-mode .app-brand-mark{background:linear-gradient(145deg,#7b64d3,#4e60be);color:white;box-shadow:0 5px 12px #6057ad26;transform:none;border-radius:12px}
+.student-app-mode .app-top-caption{color:#596b81}.student-app-mode .app-logout{background:#f1f5fb;color:#435572;border-color:#d9e3f0}
+.student-app-mode .card{background:#fff;border-color:#dce4ef;border-radius:24px;box-shadow:0 6px 22px #4e638008}
+.student-app-mode :is(h2,h3,h4){color:#263751}.student-app-mode .btn-primary{background:linear-gradient(120deg,#087d72,#086d83);color:#fff;box-shadow:0 5px 14px #087d721c}
+.student-app-mode .btn-secondary{background:#f0f4fa;color:#354c71;border:1px solid #cbd7e7}
+.student-app-mode .btn:disabled{background:#e4eaf2;color:#56667a;box-shadow:none;opacity:1}
+.student-app-mode :is(a,button,summary,input,textarea,select):focus-visible{outline-color:#6652bc}
+.student-app-mode .journey-hero-copy{border:1px solid #d9cef1;background:radial-gradient(circle at 100% 10%,#ffffffbd 0,transparent 50%),linear-gradient(135deg,#eee6ff,#e8efff 65%,#e0f7f0);box-shadow:0 8px 26px #7862aa0b}
+.student-app-mode .journey-hero-copy::after{color:#9b83ce2b;right:18px;top:26px;font-size:145px}
+.student-app-mode #student-journey-home .journey-hero-copy>h3{color:#302b56;font-size:38px;letter-spacing:-.045em}
+.student-app-mode .journey-eyebrow{color:#685291}.student-app-mode #student-journey-home p{color:#4d526c}
+.student-app-mode .journey-hero-copy>small{color:#555b76}
+.student-app-mode .journey-action{background:#fff;color:#245c58;border:1px solid #bcdcd5;box-shadow:0 5px 14px #64688710;font-weight:750}
+.student-app-mode .journey-studio{background:linear-gradient(160deg,#fff,#f0faf5);border-color:#d6e7df;box-shadow:0 6px 22px #4e638008}
+.student-app-mode .journey-guide-avatar{background:#e4f4ec;border-color:#a8d4bd;color:#1b7660}
+.student-app-mode .journey-level>strong{color:#087b68}.student-app-mode .journey-level small{color:#52647a!important}
+.student-app-mode .journey-xp{background:#dce9e5;height:8px}.student-app-mode .journey-xp span{background:linear-gradient(90deg,#138b74,#61b7a0);border-radius:12px}
+.student-app-mode .app-shortcuts a{background:#fff;border-color:#dce4ef;color:#253a54;box-shadow:0 4px 16px #52678008;border-radius:20px}
+.student-app-mode .app-shortcuts a:nth-child(1){background:#eef8f4;border-color:#d3e8dd}
+.student-app-mode .app-shortcuts a:nth-child(2){background:#f1edfc;border-color:#e1d8f5}
+.student-app-mode .app-shortcuts a:nth-child(3){background:#edf4ff;border-color:#d9e5f7}
+.student-app-mode .app-shortcuts small{color:#52647b!important}.student-app-mode .app-shortcuts a>span{color:#6a53a8}
+.student-app-mode .journey-quest{background:#edf8f1;border:1px solid #cde4d6;box-shadow:none}
+.student-app-mode .journey-quest p{color:#3e6554!important}
+.student-app-mode .journey-collection{background:#fff;border-color:#dce4ef;box-shadow:0 6px 22px #4e638008}
+.student-app-mode .journey-trophy{background:#f4f6fb;border-color:#dfe5ef;color:#465871}
+.student-app-mode .journey-trophy strong{color:#36465e}.student-app-mode .journey-trophy-icon{color:#69758b}
+.student-app-mode .journey-trophy.is-earned{background:linear-gradient(140deg,#fff8de,#fcf0c9);border-color:#ddc47b}
+.student-app-mode .journey-trophy.is-earned .journey-trophy-icon{color:#886114}
+.student-app-mode .journey-trophy small,.student-app-mode .journey-collection>small{color:#59677b!important}
+.student-app-mode .journey-map-shell{background:#fff;border-color:#dce4ef}
+.student-app-mode .journey-map-toggle{background:#f2edfb;border-color:#d7c9ee;color:#664992}
+.student-app-mode .journey-stage{background:#f6f8fd;border-color:#d9e2ee;color:#34445e}
+.student-app-mode .journey-stage-current{background:#e5f5ed;border-color:#39a180;box-shadow:inset 0 0 0 1px #39a180}
+.student-app-mode .journey-stage-number{background:#e6ebf6;color:#405379}
+.student-app-mode .journey-stage-current .journey-stage-number{background:#087d72;color:white}
+.student-app-mode .journey-stage-locked{background:#f2f4f8;border-color:#cbd4e1;color:#5e6a7f}
+.student-app-mode .journey-stage-done{background:#eff8f2;border-color:#acd5bc}.student-app-mode .journey-stage-done .journey-stage-number{background:#dcefe3;color:#236643}
+.student-app-mode .lesson-card{background:white;border-color:#dce4ef;box-shadow:0 4px 16px #52678008}
+.student-app-mode .journey-state{color:#53647b}.student-app-mode .journey-state-done{color:#1e7653}
+.student-app-mode .stat-card{background:#fff;border-color:#dce4ef}.student-app-mode .stat-label{color:#53647b}
+.student-app-mode .app-bottom-nav{background:#ffffffed;border-color:#dce4ef;box-shadow:0 8px 32px #42597b20;backdrop-filter:blur(20px)}
+.student-app-mode .app-nav-item{color:#56657c;font-size:13px}.student-app-mode .app-nav-item.is-current{background:#e2f4ed;color:#08745f;font-weight:750}
+.student-app-mode .tool-catalog-card{background:white;border-color:#dce4ef;box-shadow:0 5px 18px #52678009}
+.student-app-mode .tool-catalog-card p{color:#53647b}.student-app-mode .tool-catalog-tag{background:#e8f6ef;color:#1b6b50}.student-app-mode .tool-catalog-action{color:#3e58aa}
+.student-app-mode :is(.tools-notice,.tool-message,.journey-lesson){background:#f3f6fb;border-color:#d7e1ee;color:#2e405a}
+.student-app-mode .tool-message.user{background:#e8f6ee;border-color:#c5dfd0}.student-app-mode .tool-message a{color:#3556ae}
+.student-app-mode .tool-markdown :is(h2,h3,h4,h5,h6){color:#354b83}.student-app-mode .tool-markdown code{background:#e7edf7;color:#304775}
+.student-app-mode .tool-markdown pre{background:#edf2fa}.student-app-mode .tool-markdown blockquote{background:#e9f3f6;border-color:#5b9da8}
+.student-app-mode .tool-markdown th{background:#e8eef8;color:#304366}.student-app-mode .tool-markdown :is(th,td){border-color:#cbd6e6}
+.student-app-mode :is(input,select,textarea,.form-input){background:#f9fbfe;color:#263751;border-color:#bfcce0}
+.student-app-mode :is(.tool-about summary,.tool-safety summary,.tool-field-help summary,.tool-history summary,.tool-help summary){color:#3c5375}
+.student-app-mode #tool-status{color:#79590f}.student-app-mode .tool-processing{background:#e6f4f4;border-color:#acd3d3;color:#28575c}
+.student-app-mode .tool-processing strong{color:#245e66}.student-app-mode .tool-spinner{border-color:#bfdcdb;border-top-color:#087d72}
+.student-app-mode .tool-processing-track{background:#c7e2dc}.student-app-mode .tool-processing-track span{background:#087d72}
+.student-app-mode .portal-link-card{background:linear-gradient(120deg,#e9efff,#f2edff);border-color:#d5dcf0;box-shadow:none;color:#344875}
+.student-app-mode .portal-link-card:nth-child(2){background:linear-gradient(120deg,#e4f5ef,#eef9fa);border-color:#cce5dc}
+.student-app-mode .portal-link-card :is(h3,strong,p,span){color:inherit}
+.student-app-mode :is(.character-modal-box,.character-preview,.important-message-dialog,.image-lightbox-content){background:#fff;color:#263751;border-color:#d4deed}
+.student-app-mode .character-card{background:#f3f6fb;border-color:#ccd8e8;color:#30425b}.student-app-mode .character-card span{color:#30425b}
+.student-app-mode :is(.character-close,.character-tab){background:#edf2fa;color:#40577a;border-color:#cbd6e7}
+.student-app-mode .character-tab.active{background:#405ec0;color:white;border-color:#405ec0}
+.student-app-mode .quiz-option{background:#f6f8fc;border-color:#cfdbeb;color:#2c3d55}.student-app-mode .quiz-option.selected{background:#eae5fc;border-color:#8a71ca;color:#40336c}
+.student-app-mode .quiz-option.correct{background:#e6f5eb;border-color:#58a773;color:#205a34}.student-app-mode .quiz-option.incorrect{background:#fff0f2;border-color:#cd8590;color:#8a3042}
+.student-app-mode .journey-completion-note{background:#e6f5eb;color:#24603a}
+.student-app-mode .table th{background:#e9eff8;color:#354a6c}.student-app-mode .table :is(td,th){border-color:#dae2ed}.student-app-mode .growth-current{background:#e3f2ee;outline-color:#4f9a84}
+.student-app-mode .lesson-booking-one{color:#865c0e}.student-app-mode .lesson-booking-zero{color:#b3354d}
+.student-app-mode .social-platform{--social-color:#3a609b}.student-app-mode .social-platform.youtube{--social-color:#b44360}
+@media(max-width:800px){
+ .student-app-mode .app-topbar{border-radius:0;padding:16px 18px}
+ .student-app-mode #student-journey-home .journey-hero-copy>h3{font-size:32px;line-height:1.3}
+ .student-app-mode .journey-hero-copy{padding:24px}
+ .student-app-mode .app-bottom-nav{border-radius:24px 24px 0 0;box-shadow:0 -4px 24px #42597b13}
+ .student-app-mode .app-shortcuts a{padding:16px 12px}
+}
+.student-app-mode :is(input,textarea)::placeholder{color:#65768b;opacity:1}
+.student-app-mode :is(.tool-thread-hint,.tool-field-help p,.tool-safety p,.tool-help p){color:#53647b}
+.student-app-mode :is(.card,.lesson-card,.tool-catalog-card,.tool-message,.stat-card,.portal-link-card){transition:box-shadow .15s ease,border-color .15s ease}
+.student-app-mode :is(.tool-about p,.tool-history p,#chat-form label,.container>.card>p){color:#53647b}
+.student-app-mode .lesson-tag{background:#edf1fb!important;color:#3e5794!important}
+.student-app-mode .lesson-tag-locked{background:#edf0f5;color:#5d6b80}
+.student-app-mode .progress-text{background:#20344de6;color:#fff}
+.student-app-mode .overlay-icon{color:#fff}
+.student-app-mode .nav-link{background:#eef3fa;color:#3d5377;border-color:#d9e4f1}.student-app-mode .nav-link.active{background:#405ec0;color:white}
+.student-app-mode .tool-workspace #chat-form p{color:#53647b}
+
+/* Illustrated student home: presentation only, isolated from staff screens. */
+.student-app-mode .game-home{display:none}
+.student-app-mode[data-app-tab="home"] #student-journey-home{display:flex;flex-direction:column;padding:0;background:transparent;border:0;box-shadow:none;gap:20px}
+.student-app-mode[data-app-tab="home"] #student-journey-home>.journey-hero-copy,.student-app-mode[data-app-tab="home"] #student-journey-home>.journey-studio,.student-app-mode[data-app-tab="home"] #student-journey-home>.app-shortcuts{display:none}
+.student-app-mode[data-app-tab="home"] .game-home{display:block;order:-1;position:relative;isolation:isolate;overflow:hidden;min-height:760px;height:min(880px,calc(100svh - 150px));border:1px solid #d4c6a0;border-radius:28px;background:#edf8f5 url('/images/student-studio/background.webp') center 48%/cover;box-shadow:0 15px 40px #637f8a25}
+.student-app-mode .game-hud{position:absolute;z-index:3;top:16px;left:16px;right:16px;padding:12px 16px;border:1px solid #d6c59a;border-radius:18px;background:linear-gradient(120deg,#fffefaed,#e9fbf5ed);box-shadow:0 4px 12px #395a6320;color:#263f50}
+.student-app-mode .game-profile{display:flex;align-items:center;gap:10px;min-width:0}.student-app-mode .game-profile strong{flex:1;overflow-wrap:anywhere}.student-app-mode .game-emblem{display:grid;place-items:center;width:34px;height:34px;flex-shrink:0;background:linear-gradient(135deg,#239b96,#7e70bc);border:2px solid #e9d79d;transform:rotate(-8deg);color:white;font-weight:900;border-radius:10px}.student-app-mode .game-level{font-weight:800;color:#725520;white-space:nowrap}
+.student-app-mode .game-progress{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:12px;font-weight:700}.student-app-mode .game-progress progress{flex:1;min-width:0;height:10px;accent-color:#178e87}
+.student-app-mode .game-navigator{position:absolute;z-index:1;height:77%;max-width:none;width:auto;left:50%;bottom:90px;transform:translateX(-50%);object-fit:contain;pointer-events:none;filter:drop-shadow(0 10px 10px #53457425)}
+.student-app-mode .game-menu{position:absolute;inset:130px 16px auto;z-index:2;display:grid;grid-template-columns:90px 1fr 90px;gap:16px;pointer-events:none}.student-app-mode .game-menu-link{pointer-events:auto;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:4px;min-height:78px;padding:8px 4px;text-decoration:none;color:#304958;border:2px solid #e2cc93;border-radius:20px 8px;background:linear-gradient(135deg,#fffffff5,#e7f8f5ee);box-shadow:0 4px 0 #95845c44,0 8px 18px #315d6a20;font-size:13px}.student-app-mode .game-menu-link>span{font-size:27px;line-height:1.2}.student-app-mode .game-menu-mission{grid-column:1;grid-row:1}.student-app-mode .game-menu-titles{grid-column:1;grid-row:2}.student-app-mode .game-menu-events{grid-column:3;grid-row:1}.student-app-mode .game-menu-tools{grid-column:3;grid-row:2;background:linear-gradient(135deg,#fff,#e9defb)}
+.student-app-mode .game-speech{position:absolute;z-index:2;bottom:213px;left:50%;transform:translateX(-50%);width:calc(100% - 48px);max-width:480px;padding:12px 16px;background:#fffffff2;border:1px solid #d6c59a;border-radius:18px;box-shadow:0 5px 20px #3d65752b;color:#293e50;text-align:center}.student-app-mode .game-speech>*{display:block}.student-app-mode .game-speech small{font-size:10px;letter-spacing:1.3px;color:#6e589a}.student-app-mode .game-speech strong{font-size:16px;margin:4px 0}.student-app-mode .game-speech>span{font-size:12px}
+.student-app-mode .game-actions{position:absolute;z-index:3;left:16px;right:16px;bottom:16px;display:grid;gap:10px}.student-app-mode .game-quest{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:126px;padding:25px 38px 20px;text-align:center;text-decoration:none;color:#1e4851;background:url('/images/student-studio/quest-frame.webp') center/100% 100% no-repeat;filter:drop-shadow(0 7px 5px #506a6a35)}.student-app-mode .game-quest small{font-size:11px;font-weight:800;letter-spacing:1px}.student-app-mode .game-quest strong{font-size:24px;line-height:1.4;text-shadow:0 1px white}.student-app-mode .game-quest>span{font-size:12px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.student-app-mode .game-special{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;min-height:54px;border:1px solid #c4a1e3;border-radius:14px;background:linear-gradient(110deg,#fcf9ff,#eddefc,#e7fafa);color:#4c3e76;text-decoration:none;box-shadow:inset 0 0 0 3px #ffffff99,0 3px 8px #5d537a22}.student-app-mode .game-special>span{font-size:27px}.student-app-mode .game-special small{font-size:11px}.student-app-mode .game-home a:focus-visible{outline:3px solid #176d97;outline-offset:3px}.student-app-mode .game-home a:hover{filter:brightness(1.04)}
+.student-app-mode .app-bottom-nav{border-top:2px solid #dac796;background:linear-gradient(#fffefa,#eef7f4);box-shadow:0 -5px 25px #526c6b22}.student-app-mode .app-nav-icon{color:#5c7980;text-shadow:0 1px white}.student-app-mode .app-nav-item.is-current{background:linear-gradient(#e3f8ee,#d9eee9);box-shadow:inset 0 0 0 1px #d0c391}.student-app-mode .app-nav-item.is-current .app-nav-icon{color:#278f89}
+@media(min-width:1000px){.student-app-mode[data-app-tab="home"] .game-home{min-height:740px}.student-app-mode .game-navigator{height:83%;bottom:40px}.student-app-mode .game-menu{grid-template-columns:110px 1fr 110px}.student-app-mode .game-menu-link{min-height:86px}.student-app-mode .game-actions{max-width:520px;left:50%;right:auto;width:calc(100% - 32px);transform:translateX(-50%)}}
+@media(max-width:600px){.student-app-mode[data-app-tab="home"] .game-home{border-radius:18px;min-height:690px;height:calc(100svh - 144px)}.student-app-mode .game-hud{top:10px;left:10px;right:10px;padding:10px}.student-app-mode .game-menu{inset:118px 10px auto;grid-template-columns:76px 1fr 76px;gap:12px}.student-app-mode .game-menu-link{min-height:70px;font-size:12px}.student-app-mode .game-menu-link>span{font-size:25px}.student-app-mode .game-navigator{height:74%;bottom:128px}.student-app-mode .game-speech{bottom:204px;width:calc(100% - 24px);padding:10px 8px}.student-app-mode .game-speech strong{font-size:14px}.student-app-mode .game-speech>span{font-size:11px}.student-app-mode .game-actions{left:6px;right:6px;bottom:12px;gap:8px}.student-app-mode .game-quest{min-height:126px;padding-left:32px;padding-right:32px}.student-app-mode .game-quest strong{font-size:21px}.student-app-mode .game-special{gap:6px;padding:10px 6px;flex-wrap:wrap}.student-app-mode .game-special strong{font-size:14px}.student-app-mode .game-special small{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.student-app-mode .game-home *{animation:none!important;transition:none!important}}
+
+/* Full-screen studio home; existing information remains in its own menu views. */
+.student-app-mode .game-readable-label{position:absolute!important;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+
+.student-app-mode[data-app-screen=dashboard][data-app-tab=home]{padding:0;overflow-x:hidden;background:#e6f6f3}
+.student-app-mode[data-app-screen=dashboard][data-app-tab=home]>.app-topbar{display:none}
+.student-app-mode[data-app-screen=dashboard][data-app-tab=home]>div[role=note]{position:relative;z-index:10;height:24px;box-sizing:border-box;padding:3px 10px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px!important}
+.student-app-mode[data-app-screen=dashboard][data-app-tab=home]>.container{max-width:none;width:100%;padding:0;margin:0}
+.student-app-mode[data-app-screen=dashboard][data-app-tab=home] #dashboard-layout{display:block;margin:0}
+.student-app-mode[data-app-screen=dashboard][data-app-tab=home] .dashboard-main>:not(#student-journey-home),.student-app-mode[data-app-screen=dashboard][data-app-tab=home] #student-social-panel{display:none!important}
+.student-app-mode[data-app-screen=dashboard][data-app-tab=home] #student-journey-home{margin:0!important;padding:0!important;gap:0!important;border-radius:0!important}
+.student-app-mode[data-app-screen=dashboard][data-app-tab=home] #student-journey-home>.journey-missions{display:none}
+.student-app-mode[data-app-screen=dashboard][data-app-tab=home] .game-home{width:100%;height:calc(100svh - 116px - env(safe-area-inset-bottom,0px));min-height:590px;border:0;border-radius:0;box-shadow:none;background-position:center 47%;margin:0}
+.student-app-mode[data-app-screen=dashboard][data-app-tab=home] .game-hud{max-width:760px;left:50%;right:auto;width:calc(100% - 32px);box-sizing:border-box;transform:translateX(-50%);top:14px}
+.student-app-mode[data-app-screen=dashboard][data-app-tab=home] .game-navigator{height:84%;bottom:55px;max-width:none;animation:studio-float 5s ease-in-out infinite;will-change:transform}
+@keyframes studio-float{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-12px)}}
+.student-app-mode .game-art{display:block;background-image:url('/images/student-studio/menu-atlas.webp');background-repeat:no-repeat;background-size:300% 300%;width:100%;height:100%;pointer-events:none}
+.student-app-mode .game-art[data-art=home]{background-position:0 0}.student-app-mode .game-art[data-art=learn]{background-position:50% 0}.student-app-mode .game-art[data-art=tools]{background-position:100% 0}.student-app-mode .game-art[data-art=titles]{background-position:0 50%}.student-app-mode .game-art[data-art=events]{background-position:50% 50%}.student-app-mode .game-art[data-art=profile]{background-position:100% 50%}.student-app-mode .game-art[data-art=mission]{background-position:0 100%}.student-app-mode .game-art[data-art=special]{background-position:50% 100%}.student-app-mode .game-art[data-art=menu]{background-position:100% 100%}
+.student-app-mode .game-menu{inset:115px max(24px,6vw) auto;grid-template-columns:130px 1fr 130px;gap:12px}
+.student-app-mode .game-menu-link{position:relative;min-height:0;height:130px;padding:0;background:none!important;border:0;box-shadow:none;border-radius:18px;transition:filter .15s,scale .15s}
+.student-app-mode .game-menu-link>.game-art{font-size:inherit;line-height:normal}.student-app-mode .game-menu-link:hover{scale:1.05;filter:drop-shadow(0 0 8px #ffffffb0)}.student-app-mode .game-menu-link:active{scale:.97}.student-app-mode .game-menu-profile{grid-column:1;grid-row:3}
+.student-app-mode .game-quest-lettering{display:block;width:215px;height:68px;object-fit:contain;pointer-events:none}.student-app-mode .game-quest{padding:18px 38px 15px;min-height:118px;gap:0}.student-app-mode .game-quest>span{font-weight:750;font-size:13px;color:#253d50;text-shadow:0 1px #fff}
+.student-app-mode .game-speech{bottom:208px;max-width:480px;font-family:'Yu Gothic','Hiragino Maru Gothic ProN','Meiryo',sans-serif}.student-app-mode .game-speech strong{font-weight:800}.student-app-mode .game-special{font-family:'Yu Gothic','Hiragino Maru Gothic ProN','Meiryo',sans-serif}
+.student-app-mode .app-bottom-nav{max-width:none;left:0;right:0;bottom:0;transform:none;border-radius:0;padding:0 max(4px,calc((100% - 850px)/2)) env(safe-area-inset-bottom,0px);height:92px;box-sizing:content-box;gap:0;grid-template-columns:repeat(5,minmax(0,1fr));border-top:2px solid #d0ba82;background:linear-gradient(90deg,#e8f6f3,#fffdf2,#eee6fa)}
+.student-app-mode .app-nav-item{position:relative;padding:0;border:0;border-radius:0;background:none;box-shadow:none;min-height:0;height:90px;display:block}
+.student-app-mode .app-nav-item>span:not(.game-nav-art){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.student-app-mode .app-nav-item>.game-nav-art{display:block;width:100%;height:90px;max-width:100px;aspect-ratio:1;margin:auto;background-size:300% 300%}
+.student-app-mode .app-nav-item.is-current{background:radial-gradient(ellipse,#fff8cd,#f7f0cd00 75%)}
+.student-app-mode .app-nav-item:focus-visible{outline:3px solid #176d97;outline-offset:-4px}
+.student-app-mode[data-app-tab=profile] #student-journey-home,.student-app-mode[data-app-tab=profile] [data-app-learning]{display:none!important}
+.student-app-mode[data-app-tab=events] .dashboard-main>:not(#portal-links),.student-app-mode[data-app-tab=events] #student-social-panel{display:none!important}
+.student-app-mode[data-app-tab=missions] .dashboard-main>:not(#student-journey-home),.student-app-mode[data-app-tab=missions] #student-social-panel{display:none!important}
+.student-app-mode[data-app-tab=missions] #student-journey-home>:not(.journey-missions),.student-app-mode[data-app-tab=missions] .journey-collection{display:none!important}
+.student-app-mode[data-app-tab=missions] #student-journey-home{display:block;padding:0;background:none;border:0}
+.student-app-mode:is([data-app-tab=events],[data-app-tab=missions]) #dashboard-layout{display:block}
+@media(max-width:600px){
+ .student-app-mode[data-app-screen=dashboard][data-app-tab=home] .game-home{min-height:565px;height:calc(100svh - 106px - env(safe-area-inset-bottom,0px));background-position:center 48%}
+ .student-app-mode[data-app-screen=dashboard][data-app-tab=home] .game-hud{top:10px;width:calc(100% - 16px);padding:8px 12px}
+ .student-app-mode[data-app-screen=dashboard][data-app-tab=home] .game-navigator{height:74%;bottom:82px}
+ .student-app-mode .game-menu{inset:105px 4px auto;grid-template-columns:86px 1fr 86px;gap:6px}
+ .student-app-mode .game-menu-link{height:86px;min-height:0;padding:0}.student-app-mode .game-menu-profile{grid-row:3}
+ .student-app-mode .game-speech{bottom:189px;width:calc(100% - 30px);padding:9px 8px}.student-app-mode .game-speech small{font-size:9px}.student-app-mode .game-speech strong{font-size:14px}.student-app-mode .game-speech>span{font-size:11px}
+ .student-app-mode .game-actions{bottom:8px;gap:4px;left:6px;right:6px}.student-app-mode .game-quest{min-height:112px;padding:17px 36px 12px}.student-app-mode .game-quest-lettering{height:62px;width:192px}.student-app-mode .game-quest>span{font-size:12px}
+ .student-app-mode .game-special{min-height:42px;padding:7px 10px;gap:5px}.student-app-mode .game-special small{display:none}
+ .student-app-mode .app-bottom-nav{height:80px;padding-left:0;padding-right:0}.student-app-mode .app-nav-item{height:78px}.student-app-mode .app-nav-item>.game-nav-art{height:auto;aspect-ratio:1;max-width:78px}
+}
+@media(prefers-reduced-motion:reduce){.student-app-mode[data-app-screen=dashboard][data-app-tab=home] .game-navigator{animation:none;will-change:auto}}
+
+.student-app-mode .game-special{background:none;border:0;box-shadow:none;padding:0;min-height:0;height:56px}.student-app-mode .game-special>img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 4px #5c50653d)}
+@media(max-width:600px){.student-app-mode .game-special{height:54px;padding:0}}
+
+
+
+/* Studio-wide polish: complete artwork, centered navigation and readable type. */
+@font-face{font-family:'Studio Rounded';src:url('/fonts/mplus-rounded/regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Studio Rounded';src:url('/fonts/mplus-rounded/bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+.student-app-mode{font-family:'Studio Rounded','Hiragino Maru Gothic ProN','Yu Gothic',sans-serif;background:linear-gradient(#f8fcff66,#f4f2fc88),url('/images/student-studio/background.webp') center/cover fixed;color:#22334b;padding-bottom:calc(116px + env(safe-area-inset-bottom,0px))}
+.student-app-mode :is(button,input,textarea,select,.game-hud,.game-speech,.game-special){font-family:inherit}
+.student-app-mode .app-topbar{background:#fffffff0;border:1px solid #ddceaa;border-radius:0 0 20px 20px;box-shadow:0 5px 18px #5469691c}
+.student-app-mode :is(.card,.journey-map-shell,.journey-collection,.journey-quest,.course-section,.tool-catalog-card,.journey-lesson){background:#fffffff5;border-color:#d8caa8;box-shadow:0 8px 24px #465f6e17}
+.student-app-mode :is(.btn-primary,.btn-secondary,.btn-success,.journey-map-toggle):not(:disabled){background:#f4faf4 url('/images/student-studio/quest-frame.webp') center/100% 100% no-repeat;border:0;color:#25465a;box-shadow:none;padding:16px 28px;font-weight:700;min-height:54px;text-shadow:0 1px #fff;white-space:normal;line-height:1.6}
+.student-app-mode .tool-intro{background:#fffffff0;border-radius:20px;padding:16px}
+.student-app-mode .game-menu-profile{grid-column:1;grid-row:2}
+.student-app-mode .game-quest{background:none;filter:drop-shadow(0 5px 5px #506a6a30);padding:0;min-height:0;gap:0}
+.student-app-mode .game-quest-lettering{width:min(100%,300px);height:auto;object-fit:contain;max-height:none}
+.student-app-mode .game-quest>span{white-space:normal;overflow:visible;text-overflow:clip;background:#fffffff2;border:1px solid #ddd0ae;border-radius:20px;padding:4px 14px;margin-top:3px;line-height:1.5;font-size:13px;text-wrap:balance}
+.student-app-mode .game-special{width:100%;max-width:360px;height:auto;min-height:0;padding:0;margin:auto;background:none;border:0;border-radius:0;overflow:visible;box-shadow:none}
+.student-app-mode .game-special>img{display:block;width:100%;height:auto;object-fit:contain;object-position:center;filter:drop-shadow(0 3px 4px #5c50653d)}
+.student-app-mode .game-actions{max-width:420px;width:calc(100% - 32px);left:50%;right:auto;transform:translateX(-50%);bottom:14px;gap:6px}
+.student-app-mode .game-speech{bottom:310px;max-width:480px;line-height:1.7}
+.student-app-mode .game-speech strong{font-size:17px;font-weight:700}.student-app-mode .game-speech>span{font-size:13px}.student-app-mode .game-profile strong{font-size:16px;font-weight:700}.student-app-mode .game-progress{font-size:13px}
+.student-app-mode .app-bottom-nav{left:0;right:0;bottom:0;transform:none;width:100%;max-width:none;box-sizing:border-box;height:calc(94px + env(safe-area-inset-bottom,0px));padding:0 max(6px,calc((100% - 700px)/2)) env(safe-area-inset-bottom,0px);margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-radius:0;border:0;border-top:2px solid #d0ba82;box-shadow:0 -4px 24px #50616a1a;background:linear-gradient(90deg,#e8f6f3,#fffdf2,#eee6fa)}
+.student-app-mode .app-nav-item{display:grid;place-items:center;position:relative;width:100%;height:90px;min-height:0;padding:0;margin:0;border-radius:0;box-shadow:none}
+.student-app-mode .app-nav-item>.game-nav-art{display:block;width:min(100%,90px);height:auto;aspect-ratio:1;max-width:none;margin:0;justify-self:center}
+.student-app-mode .app-nav-item>span:not(.game-nav-art){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.student-app-mode .app-nav-item.is-current{background:radial-gradient(ellipse,#fff8cd,#f7f0cd00 75%)}
+.student-app-mode[data-app-screen=dashboard][data-app-tab=home] .game-home{height:calc(100svh - 118px - env(safe-area-inset-bottom,0px));min-height:680px}
+@media(max-width:600px){
+ .student-app-mode .app-bottom-nav{height:calc(82px + env(safe-area-inset-bottom,0px));padding-left:0;padding-right:0}.student-app-mode .app-nav-item{height:78px}.student-app-mode .app-nav-item>.game-nav-art{width:min(100%,78px);height:auto}
+ .student-app-mode[data-app-screen=dashboard][data-app-tab=home] .game-home{height:calc(100svh - 106px - env(safe-area-inset-bottom,0px));min-height:610px}
+ .student-app-mode .game-actions{width:calc(100% - 24px);max-width:360px;bottom:8px;gap:4px}.student-app-mode .game-quest-lettering{width:250px;max-width:100%;height:auto}.student-app-mode .game-quest{min-height:0;padding:0}.student-app-mode .game-quest>span{font-size:12px;padding:3px 12px}.student-app-mode .game-special{width:100%;max-width:330px;height:auto;padding:0}
+ .student-app-mode .game-speech{bottom:266px;padding:9px 8px}.student-app-mode .game-speech strong{font-size:15px}.student-app-mode .game-speech>span{font-size:12px}.student-app-mode .game-progress{font-size:12px}
+}
+@media(max-height:700px){.student-app-mode[data-app-screen=dashboard][data-app-tab=home] .game-home{min-height:610px}}
+.student-app-mode .app-nav-item{display:flex;align-items:center;justify-content:center;min-width:0}.student-app-mode .app-nav-item>.game-nav-art{width:100%;max-width:90px;height:auto;aspect-ratio:1;flex:none}
+@media(max-width:600px){.student-app-mode .app-nav-item>.game-nav-art{max-width:78px}}
+/* Reserve the fixed navigation even when a short viewport needs scrolling. */
+.student-app-mode[data-app-screen=dashboard][data-app-tab=home]{padding-bottom:calc(94px + env(safe-area-inset-bottom,0px))}
+@media(max-width:600px){.student-app-mode[data-app-screen=dashboard][data-app-tab=home]{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}}
+
+/* Student game screens: shared stage, navigator rail and functional game boards. */
+.student-app-mode .studio-page-shell{max-width:1400px;margin:0 auto;padding:22px 28px;display:grid;grid-template-columns:220px minmax(0,1fr);grid-template-areas:'guide heading' 'guide content';align-items:start;gap:16px 26px}
+.student-app-mode .studio-page-shell>.container{grid-area:content;width:100%;max-width:none;padding:0;margin:0;min-width:0}
+.student-app-mode .studio-screen-heading{grid-area:heading;position:relative;display:flex;align-items:center;gap:16px;min-width:0;padding:18px 22px;border:2px solid #d5bd83;border-radius:28px 8px;background:linear-gradient(115deg,#fffdf4f7,#edfaf7f5 65%,#f2eafcf5);box-shadow:inset 0 0 0 4px #ffffffaa,0 8px 28px #354b6324}
+.student-app-mode .studio-screen-emblem{width:86px;height:86px;flex:none;filter:drop-shadow(0 4px 4px #685d4125)}
+.student-app-mode .studio-screen-copy{min-width:0;flex:1}.student-app-mode .studio-screen-copy h1{font-size:28px;line-height:1.5;color:#28495b;margin:0 0 6px;text-wrap:balance;overflow-wrap:anywhere}.student-app-mode .studio-screen-copy p{font-size:14px;line-height:1.7;color:#526578;margin:0}
+.student-app-mode .studio-screen-back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:20px;border:1px solid #cbb783;background:#fffef6;color:#3d5b69;font-size:14px;font-weight:700;text-decoration:none;flex:none}
+.student-app-mode .studio-companion{grid-area:guide;position:sticky;top:20px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:12px;filter:drop-shadow(0 8px 12px #3c657628)}
+.student-app-mode .studio-companion-portrait{position:relative;width:100%;height:440px;overflow:hidden;border-bottom:2px solid #d8c28d;border-radius:120px 120px 35px 35px;background:radial-gradient(ellipse at 50% 70%,#e9fffae6,#e0d4fba6 45%,#ffffff00 73%)}
+.student-app-mode .studio-companion-portrait img{position:absolute;left:50%;bottom:-35px;transform:translateX(-50%);height:450px;width:auto;max-width:none;pointer-events:none}
+.student-app-mode .studio-companion-speech{width:100%;padding:16px;border:2px solid #dcc897;border-radius:8px 24px 24px;background:#fffef8f5;box-shadow:inset 0 0 0 3px #fff;font-size:15px;color:#304959}
+.student-app-mode .studio-companion-speech small{font-size:10px;letter-spacing:1.3px;color:#785b96}.student-app-mode .studio-companion-speech p{margin:8px 0 0;line-height:1.9}
+.student-app-mode .studio-page-shell .card{border:1px solid #d2bf92;border-radius:24px 8px;box-shadow:inset 0 0 0 3px #ffffff80,0 8px 24px #354e6420;padding:22px;background:linear-gradient(125deg,#fffefaf7,#f6fbfff5)}
+.student-app-mode .studio-page-shell .card h2{color:#304f62;font-size:21px;line-height:1.6}
+.student-app-mode .studio-page-shell .course-section{position:relative;padding:22px;margin:0 0 22px;border:2px solid #d8c597;border-radius:26px 8px;background:linear-gradient(135deg,#fffcf5f5,#edf9f6f5);box-shadow:0 8px 22px #456a771a}
+.student-app-mode .studio-page-shell .course-section-title{font-size:22px;line-height:1.6;margin:0 0 10px}.student-app-mode .studio-page-shell .lesson-card{border:1px solid #c8c8b1;border-radius:18px 6px;background:#fffefb;box-shadow:0 5px 12px #58778118}
+.student-app-mode .studio-page-shell .lesson-card-title{font-size:17px;line-height:1.6}.student-app-mode .studio-page-shell .lesson-card:hover{box-shadow:0 6px 20px #59788a30;border-color:#9f8957}
+.student-app-mode .studio-page-shell .journey-map-shell{padding:24px;background:linear-gradient(120deg,#fffef8f7,#effbf7f5);border:2px solid #d1bd8b;border-radius:30px 8px;box-shadow:0 8px 28px #506a7a26;margin-bottom:24px}
+.student-app-mode .studio-page-shell .journey-map{display:grid;gap:18px}.student-app-mode .studio-page-shell .journey-chapter{border:1px solid #d4c7a4;background:#fffdf7;border-radius:18px;padding:18px}.student-app-mode .studio-page-shell .journey-chapter h4{font-size:20px;margin:6px 0 16px}
+.student-app-mode .studio-page-shell .journey-stages{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.student-app-mode .studio-page-shell .journey-stage{background:#f8fcff;border:1px solid #c5d3d6;border-radius:20px 6px;min-height:110px}.student-app-mode .studio-page-shell .journey-stage-current{background:linear-gradient(120deg,#ecfff5,#fff8df);border:2px solid #9c8556;box-shadow:0 0 0 4px #c0dfd847}.student-app-mode .studio-page-shell .journey-stage-locked{background:#f0f1f5;border-style:dashed;color:#5b6676}
+.student-app-mode[data-app-tab=learn] #student-social-panel,.student-app-mode[data-app-tab=titles] #student-social-panel{display:none!important}
+.student-app-mode .studio-page-shell[data-studio-view=learn] #dashboard-layout,.student-app-mode .studio-page-shell[data-studio-view=titles] #dashboard-layout{display:block}
+.student-app-mode .studio-page-shell[data-studio-view=titles] #student-journey-home{display:flex;flex-direction:column;gap:18px;padding:0;background:none;border:0}
+.student-app-mode .studio-page-shell[data-studio-view=titles] .journey-studio{display:block;border:2px solid #d1bd8b;border-radius:24px 8px;background:#fffdf8;padding:22px}
+.student-app-mode .studio-page-shell[data-studio-view=titles] :is(.journey-guide,.journey-guide-speech){display:none}
+.student-app-mode .studio-page-shell .journey-level{color:#304f62}.student-app-mode .studio-page-shell .journey-level>strong{color:#267b70}
+.student-app-mode .studio-page-shell .journey-collection{border:2px solid #d2bd88;border-radius:24px 8px;padding:24px;background:linear-gradient(130deg,#fffdf5,#f1eafb)}
+.student-app-mode .studio-page-shell .journey-trophies{gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}.student-app-mode .studio-page-shell .journey-trophy{padding:24px 16px;border:1px solid #c7bfd5;border-radius:24px 8px;background:#fffdfa}.student-app-mode .studio-page-shell .journey-trophy strong{font-size:17px}.student-app-mode .studio-page-shell .journey-trophy small{font-size:14px!important}
+.student-app-mode .studio-page-shell .journey-trophy-icon{display:grid;place-items:center;width:76px;height:76px;margin:0 auto 8px;font-size:40px}.student-app-mode .studio-page-shell .is-earned .journey-trophy-icon{font-size:0;background:url('/images/student-studio/menu-atlas.webp') 0 50%/300% 300% no-repeat}
+.student-app-mode .studio-page-shell[data-studio-view=profile] #dashboard-layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px}
+.student-app-mode .studio-page-shell .dashboard-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.student-app-mode .studio-page-shell .stat-card{background:#fffef7;border:1px solid #d3c094;border-radius:22px 6px}
+.student-app-mode .studio-page-shell .portal-links-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.student-app-mode .studio-page-shell .portal-link-card{min-height:150px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(130deg,#fffdf4,#e7f8f4);border:2px solid #d6bf89;border-radius:30px 8px;padding:24px}.student-app-mode .studio-page-shell .portal-link-card h2{font-size:23px;color:#345a67}
+.student-app-mode .studio-page-shell[data-studio-view=roster] .container>.card{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:16px 22px}.student-app-mode .studio-page-shell[data-studio-view=roster] .container>.card h2{font-size:18px;margin:0}.student-app-mode .studio-page-shell[data-studio-view=roster] .container>.card p{font-size:14px;margin:0}
+.student-app-mode .studio-page-shell .tool-catalog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:10px 0 20px}
+.student-app-mode .studio-page-shell .tool-catalog-card{position:relative;border:2px solid #d8bd82;border-radius:28px 7px;overflow:hidden;background:linear-gradient(#fffdfa,#eff9f7);box-shadow:0 8px 22px #3f626a28;display:flex;flex-direction:column;transition:border-color .15s,box-shadow .15s}
+.student-app-mode .studio-page-shell .tool-catalog-card:hover{border-color:#9776b2;box-shadow:0 10px 25px #735b9130}.student-app-mode .studio-page-shell .tool-catalog-card>img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-bottom:3px solid #ddc993}
+.student-app-mode .studio-page-shell .tool-catalog-card-body{padding:18px;display:flex;flex:1;flex-direction:column;gap:10px}.student-app-mode .studio-page-shell .tool-catalog-card h2{font-size:18px;line-height:1.6;margin:0;color:#29495c}.student-app-mode .studio-page-shell .tool-catalog-card p{font-size:14px;line-height:1.85;margin:0;color:#506275}
+.student-app-mode .studio-page-shell .tool-catalog-tag{align-self:flex-start;padding:5px 10px;border:1px solid #ccb8db;border-radius:12px 3px;background:#f2eafa;color:#655079;font-size:12px}.student-app-mode .studio-page-shell .tool-catalog-action{margin-top:auto;padding:9px 12px;border-top:1px solid #d4c18f;color:#2d685f;font-weight:700;font-size:14px;text-align:center;background:#f5faf3;border-radius:12px 4px}
+.student-app-mode .studio-page-shell .tool-workspace .tool-intro{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:14px 18px;margin-top:0}.student-app-mode .studio-page-shell .tool-intro>h2{display:none}.student-app-mode .studio-page-shell .tool-intro>details{flex:1 1 210px;min-width:0}.student-app-mode .studio-page-shell .tool-intro summary{font-size:14px;min-height:36px;padding:6px 0}
+.student-app-mode .studio-page-shell .tool-intro :is(#tool-status,#new-thread-help,#tool-availability){flex-basis:100%;font-size:13px;margin:2px 0}.student-app-mode .studio-page-shell .tool-intro #tool-status:empty{display:none}.student-app-mode .studio-page-shell .tool-intro #new-thread{margin:0;min-height:48px;padding:12px 28px}
+.student-app-mode .studio-page-shell .tools-layout{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:16px;align-items:start}.student-app-mode .studio-page-shell .tool-chat{margin-top:0;border:2px solid #c9b27d;padding:22px;border-radius:28px 8px}.student-app-mode .studio-page-shell .tools-heading{border-bottom:1px solid #ddcba1;margin-bottom:14px;padding-bottom:10px}.student-app-mode .studio-page-shell #thread-title{font-size:20px;margin:0}
+.student-app-mode .studio-page-shell #messages{background:linear-gradient(#f4fbf8,#f7f2fd);border-radius:20px;padding:14px;max-height:54vh}.student-app-mode .studio-page-shell #messages:empty{display:none}.student-app-mode .studio-page-shell .tool-message{font-size:16px;line-height:1.9;border-radius:20px 6px;padding:18px}.student-app-mode .studio-page-shell .tool-message.user{background:#edf8ee;border-color:#bed4be}.student-app-mode .studio-page-shell #chat-form{display:grid;gap:10px}.student-app-mode .studio-page-shell #chat-form label{font-size:15px;font-weight:700;margin:0}
+.student-app-mode .studio-page-shell #tool-text{min-height:120px;font-size:16px;border:2px solid #ccc3a3;background:#fffefb;border-radius:20px 6px}.student-app-mode .studio-page-shell .tool-history{margin-top:0;padding:16px;background:#fffdf3;border-radius:20px 6px}.student-app-mode .studio-page-shell .tool-history summary{font-size:16px;font-weight:700}
+.student-app-mode .studio-page-shell .special-hero{border:2px solid #cfb4dc;background:linear-gradient(120deg,#fefbff,#eafaf8);padding:22px 26px;min-height:120px}.student-app-mode .studio-page-shell .special-course{padding:24px 0}.student-app-mode .studio-page-shell .special-course-title{font-size:22px;color:#625078}
+.student-app-mode .studio-page-shell #lesson-info-card{border:2px solid #d0b984;margin-top:0}.student-app-mode .studio-page-shell #lesson-title{font-size:27px!important;line-height:1.6;color:#305266!important}.student-app-mode .studio-page-shell #lesson-description{font-size:16px}
+.student-app-mode .studio-page-shell .journey-lesson{display:flex;flex-wrap:wrap;align-items:center;gap:5px 18px;border:1px solid #c4d3c3;border-radius:20px 6px;background:#fffef4;padding:16px 20px;margin-bottom:18px}.student-app-mode .studio-page-shell .journey-lesson h2{font-size:18px;margin:0}.student-app-mode .studio-page-shell .journey-lesson p{font-size:14px;margin:0}
+.student-app-mode .studio-page-shell #video-container{border:2px solid #bda676;border-radius:24px 8px;box-shadow:0 10px 26px #3c576937;background:#fffefb}.student-app-mode .studio-page-shell .quiz-option{font-size:16px;line-height:1.8;min-height:56px;padding:16px 20px;border-radius:18px 6px}.student-app-mode .studio-page-shell #completion-section{border:2px solid #afbd7e;background:linear-gradient(120deg,#fffde7,#e7faf1)}
+.student-app-mode[data-app-screen=dashboard][data-app-tab=home] .studio-page-shell{display:contents}
+.student-app-mode[data-app-screen=dashboard][data-app-tab=home] .studio-page-shell>:is(.studio-companion,.studio-screen-heading){display:none}
+.student-app-mode[data-app-screen=dashboard][data-app-tab=home] .studio-page-shell>.container{max-width:none;width:100%;padding:0;margin:0}
+@media(max-width:1150px){.student-app-mode .studio-page-shell{grid-template-columns:170px minmax(0,1fr);gap:16px;padding:18px}.student-app-mode .studio-companion-portrait{height:350px}.student-app-mode .studio-companion-portrait img{height:370px}.student-app-mode .studio-page-shell .tool-catalog{grid-template-columns:repeat(2,minmax(0,1fr))}.student-app-mode .studio-page-shell[data-studio-view=profile] #dashboard-layout{grid-template-columns:1fr}.student-app-mode .studio-page-shell .tools-layout{grid-template-columns:1fr}.student-app-mode .studio-page-shell .tool-sidebar{width:100%}.student-app-mode .studio-screen-copy h1{font-size:25px}.student-app-mode .studio-screen-back{padding:8px 12px}.student-app-mode .studio-screen-emblem{width:70px;height:70px}.student-app-mode .studio-screen-heading{flex-wrap:wrap}.student-app-mode .studio-screen-back{margin-left:auto}}
+@media(max-width:800px){
+ .student-app-mode .studio-page-shell{padding:14px;grid-template-columns:100px minmax(0,1fr);grid-template-areas:'guide heading' 'content content';gap:14px 8px}
+ .student-app-mode .studio-companion{position:relative;top:auto;align-self:stretch;gap:0;height:150px}.student-app-mode .studio-companion-portrait{height:150px;border-radius:60px 60px 12px 12px;border-bottom:2px solid #d4bd86}.student-app-mode .studio-companion-portrait img{height:180px;bottom:-20px;left:46%}.student-app-mode .studio-companion-speech{display:none}
+ .student-app-mode .studio-screen-heading{min-height:150px;padding:12px 14px;border-radius:22px 6px;display:grid;grid-template-columns:1fr;gap:8px}.student-app-mode .studio-screen-emblem{display:none}.student-app-mode .studio-screen-copy h1{font-size:22px;margin-bottom:4px}.student-app-mode .studio-screen-copy p{font-size:13px}.student-app-mode .studio-screen-back{justify-self:end;margin:0;font-size:13px;min-height:40px;padding:6px 14px}
+ .student-app-mode .studio-page-shell .card{padding:18px}.student-app-mode .studio-page-shell .course-section{padding:16px}.student-app-mode .studio-page-shell .journey-map-shell{padding:18px}.student-app-mode .studio-page-shell .journey-stages{grid-template-columns:1fr}.student-app-mode .studio-page-shell .journey-trophies{gap:12px}.student-app-mode .studio-page-shell .journey-trophy{padding:18px 12px}.student-app-mode .studio-page-shell .journey-trophy strong{font-size:15px}
+ .student-app-mode .studio-page-shell .tool-catalog{gap:14px}.student-app-mode .studio-page-shell .tool-catalog-card-body{padding:14px;gap:8px}.student-app-mode .studio-page-shell .tool-catalog-card h2{font-size:17px}.student-app-mode .studio-page-shell .tool-catalog-card p{font-size:14px}.student-app-mode .studio-page-shell .tool-catalog-tag{font-size:12px;padding:4px 7px}
+ .student-app-mode .studio-page-shell .portal-links-grid{grid-template-columns:1fr}.student-app-mode .studio-page-shell .dashboard-grid{grid-template-columns:1fr}.student-app-mode .studio-page-shell .tool-workspace .tool-intro{padding:12px 16px;gap:4px 10px}.student-app-mode .studio-page-shell .tool-intro>details{flex-basis:150px}.student-app-mode .studio-page-shell .tool-intro summary{font-size:13px;min-height:32px}.student-app-mode .studio-page-shell[data-studio-view=chat] .studio-screen-heading,.student-app-mode .studio-page-shell[data-studio-view=chat] .studio-companion,.student-app-mode .studio-page-shell[data-studio-view=chat] .studio-companion-portrait{min-height:110px;height:110px}.student-app-mode .studio-page-shell[data-studio-view=chat] .studio-companion-portrait img{height:150px}
+ .student-app-mode .studio-page-shell #lesson-title{font-size:23px!important}.student-app-mode .studio-page-shell .journey-lesson{padding:14px 16px}.student-app-mode .studio-page-shell .tool-chat{padding:18px}
+}
+@media(max-width:480px){.student-app-mode .studio-page-shell .tool-catalog{grid-template-columns:1fr}.student-app-mode .studio-page-shell .tool-catalog-card{display:grid;grid-template-columns:105px minmax(0,1fr);border-radius:22px 6px;align-items:stretch}.student-app-mode .studio-page-shell .tool-catalog-card>img{height:100%;min-height:180px;aspect-ratio:auto;object-fit:cover;object-position:65% center;border-bottom:0;border-right:2px solid #ddc993}.student-app-mode .studio-page-shell .tool-catalog-card-body{padding:14px}.student-app-mode .studio-page-shell .tool-catalog-card h2{font-size:17px}.student-app-mode .studio-page-shell .tool-catalog-card p{font-size:13px;line-height:1.85}.student-app-mode .studio-page-shell .tool-catalog-action{font-size:13px;padding:8px 0}.student-app-mode .studio-page-shell .journey-trophies{grid-template-columns:1fr}.student-app-mode .studio-page-shell .journey-trophy{display:grid;grid-template-columns:76px minmax(0,1fr);gap:6px 14px;text-align:left;align-items:center}.student-app-mode .studio-page-shell .journey-trophy-icon{grid-row:1/3;margin:0}.student-app-mode .studio-page-shell .journey-trophy small{font-size:13px!important}.student-app-mode .studio-page-shell .studio-screen-copy h1{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.student-app-mode .studio-page-shell *{scroll-behavior:auto;transition:none!important}}
+@media(max-width:800px){
+ .student-app-mode .studio-page-shell .studio-screen-back{display:none}
+ .student-app-mode .studio-page-shell[data-studio-view=chat] .studio-screen-heading{min-height:100px;height:auto}
+ .student-app-mode .studio-page-shell[data-studio-view=chat] .studio-companion-portrait img{height:130px;bottom:-20px}
+}
+.student-app-mode .studio-page-shell .is-upcoming .journey-trophy-icon{position:relative;font-size:0;background:url('/images/student-studio/menu-atlas.webp') 0 50%/300% 300% no-repeat;filter:grayscale(1);opacity:.5}.student-app-mode .studio-page-shell .is-upcoming .journey-trophy-icon::after{content:'🔒';position:absolute;right:-2px;bottom:0;font-size:22px;filter:none}
+/* Keep thumbnail lettering and character artwork intact on narrow screens. */
+@media(max-width:480px){.student-app-mode .studio-page-shell .tool-catalog-card{grid-template-columns:minmax(0,1fr)}.student-app-mode .studio-page-shell .tool-catalog-card>img{height:auto;min-height:0;width:100%;aspect-ratio:16/9;object-fit:contain;object-position:center;border-right:0;border-bottom:2px solid #ddc993}.student-app-mode .studio-page-shell .tool-catalog-card-body{padding:16px}}

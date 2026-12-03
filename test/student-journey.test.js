@@ -80,3 +80,20 @@ test('生徒の選択肢はEnter/Spaceで元のクリックだけを呼び、イ
   handler({key:'Enter',preventDefault(){}});handler({key:' ',preventDefault(){}});handler({key:'Escape',preventDefault(){}});assert.equal(count,2);
   selected=true;api.quiz({role:'生徒'});assert.equal(option.attributes['aria-pressed'],'true');
 });
+
+test('画像ホームも既存の再開先だけへ進み、空・全完了・不正IDは一覧へ戻す',()=>{
+  const {api,hosts}=dom();
+  function quest(){const scene=hosts['student-journey-home'].children.find(x=>x.className==='game-home');return scene.children.find(x=>x.className==='game-actions').children[0];}
+  api.dashboard({role:'生徒'},[{id:1,can_access:false},{id:2,can_access:true,last_watched_at:'2026-11-17'}],{});
+  assert.equal(quest().href,'/lesson/2');
+  for(const lessons of [[],[{id:1,can_access:false}],[{id:1,can_access:true,completed:true}],[{id:'oops',can_access:true}]]){
+    api.dashboard({role:'生徒'},lessons,{});assert.equal(quest().href,'/dashboard#lessons-container');
+  }
+});
+
+test('ホーム周辺はミッション・イベント・マイページに絞り、ツールと実績は下部ナビへ集約する',()=>{
+ const {api,hosts}=dom();api.dashboard({role:'生徒'},[],{});
+ const scene=hosts['student-journey-home'].children.find(x=>x.className==='game-home');
+ const menu=scene.children.find(x=>x.className==='game-menu');
+ assert.deepEqual(Array.from(menu.children,x=>x.href),['#journey-mission','#portal-links','#studio-profile']);
+});

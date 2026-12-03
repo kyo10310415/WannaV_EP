@@ -25,7 +25,7 @@ async function seed(root,db,users,port) {
   const ids={};
   for(const account of users) {
     const user=await User.create(account.username,account.password,'体験：'+account.state,account.role);ids[account.username]=user.id;
-    await db.query('UPDATE users SET password_changed_at=CURRENT_TIMESTAMP WHERE id=$1',[user.id]);
+    await db.query("UPDATE users SET password_changed_at=CURRENT_TIMESTAMP,created_at='2026-01-01T00:00:00Z' WHERE id=$1",[user.id]);
     if(account.role==='生徒') await db.query(`INSERT INTO student_profiles(user_id,status,contract_plan,lesson_start_date,assigned_tutor_id)
       VALUES($1,'アクティブ','スタンダードプラン',$2,$3)`,[user.id,account.username==='demo_old' ? '2026-09-01' : '2026-10-01',ids.preview_crew]);
   }
@@ -35,6 +35,8 @@ async function seed(root,db,users,port) {
       VALUES($1,$2,$3,'テスト専用ダミー教材です。実際の講座内容ではありません。',$4,$5,$6,$7,$8,$9,$10,8)`,
       [id,course,title,type,order,type==='video'?'/uploads/preview.mp4':null,type==='video'?'preview.mp4':null,type==='image'?'/uploads/preview.png':null,type==='image'?'preview.png':null,type==='link'?`http://127.0.0.1:${port}/preview-material`:null]);
   }
+  // Stable identities across preview restarts; custom lessons retain their real creation time.
+  await db.query("UPDATE lessons SET created_at='2026-01-01T00:00:00Z'");
   for(let index=0;index<3;index++) await db.query('INSERT INTO quiz_questions(lesson_id,question,options,correct_answer,order_index) VALUES(1,$1,$2::jsonb,0,$3)',
     ['テスト問題'+(index+1)+'：正解はどれでしょう？',JSON.stringify(['正解の選択肢','練習用の不正解']),index]);
   await Progress.updateWatchPercent(ids.demo_middle,1,45);
@@ -46,4 +48,16 @@ async function seed(root,db,users,port) {
   for(const table of ['courses','lessons']) await db.query(`SELECT setval(pg_get_serial_sequence('${table}','id'),(SELECT MAX(id) FROM ${table}))`);
   return ids;
 }
-module.exports={credentials,media,seed};
+async function scenario(db,name){
+ if(process.env.APP_ENV!=='local-preview')throw Error('Scenario fixtures require isolated preview');
+ if(name==='standard')return;
+ if(name==='empty'){await db.query('DELETE FROM lessons');return;}
+ if(name==='locked'){
+  // Legacy completion with a missing quiz pass: only pending successors remain locked.
+  const user=(await db.query("SELECT id FROM users WHERE username='demo_locked'")).rows[0];
+  for(const id of [1,5,6])await require('../../src/models/Progress').completeByWatching(user.id,id);
+  await db.query('UPDATE user_progress SET quiz_passed=false WHERE user_id=$1 AND lesson_id=1',[user.id]);return;
+ }
+ throw Error('Unknown preview scenario');
+}
+module.exports={credentials,media,seed,scenario};
