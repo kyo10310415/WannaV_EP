@@ -53,8 +53,9 @@ test('追加保存と初期化を本番用の起動経路から実行できな�
  const {execFileSync}=require('node:child_process');
  assert.throws(()=>execFileSync(process.execPath,['scripts/preview/start.js','--mode','candidate','--reset-journey'],{cwd:path.resolve(__dirname,'..'),env:{...process.env,NODE_ENV:'production'},stdio:'pipe'}),error=>String(error.stderr).includes('Local preview cannot run in deployment/CI'));
 });
-test('CLIの初期化フラグが引数なしのexpress()作成にも渡る',{timeout:2000},async()=>{
- const vm=require('node:vm');let resolveReset,rejectReset;
+test('CLIの初期化フラグが別チェックアウトのexpress()にも渡る',{timeout:2000},async()=>{
+ const vm=require('node:vm');let resolveReset,rejectReset,appEntry;
+ const appRoot=path.resolve(__dirname,'alternate-app');
  const reset=new Promise((resolve,reject)=>{resolveReset=resolve;rejectReset=reject;});
  const fakeExpress=()=>({use(){},get(){},listen(){}});
  function mockedRequire(name){
@@ -62,19 +63,24 @@ test('CLIの初期化フラグが引数なしのexpress()作成にも渡る',{ti
   if(mockedRequire.cache[name])return mockedRequire.cache[name].exports;
   if(name==='node:path'||name==='node:os')return require(name);
   if(name==='node:fs')return {existsSync:()=>false};
-  if(name==='node:module')return {Module:{_initPaths(){}}};
+  if(name==='node:module')return {Module:{_initPaths(){}},createRequire(entry){
+   appEntry=entry;
+   return Object.assign(dependency=>mockedRequire('app:'+dependency),{resolve:dependency=>'app:'+dependency});
+  }};
   if(name==='./safety')return {privateRoot:x=>x,isolatedEnvironment:()=>({APP_ENV:'local-preview',NODE_ENV:'test'}),blockOutbound(){}};
   if(name==='./fixtures')return {media(){},credentials:()=>[],seed:async()=>{},scenario:async()=>{}};
   if(name==='/mock-pglite')return {PGlite:class{}};
   if(name.endsWith('src/models/schema'))return {createTables:async()=>{}};
   if(name.endsWith('src/utils/notification')||name.endsWith('src/utils/googleDriveCharacters'))return {};
-  if(name==='express')return fakeExpress;
+  if(name==='app:express')return fakeExpress;
   if(name==='./traffic')return {install(){}};
   if(name==='./journey')return {install(_app,_express,options){resolveReset(options.reset);}};
-  if(name.endsWith('server.js'))return mockedRequire('express')();
+  if(name.endsWith('server.js'))return mockedRequire('app:express')();
   throw Error('Unexpected harness dependency: '+name);
  }
  mockedRequire.cache={};mockedRequire.resolve=x=>x;
- vm.runInNewContext(fs.readFileSync(require.resolve('../scripts/preview/start'),'utf8'),{require:mockedRequire,__dirname:path.resolve(__dirname,'../scripts/preview'),console:{log(){},error:(_label,message)=>rejectReset(Error(message))},process:{argv:['node','start.js','--mode','candidate','--reset-journey'],env:{PGLITE_PREVIEW_MODULE:'/mock-pglite'},chdir(){},exit(){rejectReset(Error('Preview startup failed'));}}});
+ vm.runInNewContext(fs.readFileSync(require.resolve('../scripts/preview/start'),'utf8'),{require:mockedRequire,__dirname:path.resolve(__dirname,'../scripts/preview'),console:{log(){},error:(_label,message)=>rejectReset(Error(message))},process:{argv:['node','start.js','--app',appRoot,'--mode','candidate','--reset-journey'],env:{PGLITE_PREVIEW_MODULE:'/mock-pglite'},chdir(){},exit(){rejectReset(Error('Preview startup failed'));}}});
  assert.equal(await reset,true);
+ assert.equal(appEntry,path.join(appRoot,'server.js'));
+ assert.equal(typeof mockedRequire.cache['app:dotenv'].exports.config,'function');
 });
