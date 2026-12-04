@@ -109,7 +109,15 @@ class User {
   }
 
   static async updateLastLogin(id) {
-    await db.query('UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE id = $1', [id]);
+    await db.query(`
+      UPDATE users SET
+        student_journey_auto_guide = student_journey_auto_guide OR (
+          role = '生徒' AND last_login IS NULL
+            AND NOT EXISTS (SELECT 1 FROM user_progress WHERE user_id = $1)
+        ),
+        last_login = CURRENT_TIMESTAMP
+      WHERE id = $1
+    `, [id]);
   }
 
   static async updateRole(id, role) {
