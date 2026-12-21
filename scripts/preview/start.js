@@ -1,10 +1,12 @@
 // Local-only harness. Never use this start command on a deployed service.
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const {createRequire}=require('node:module');
 const {privateRoot,isolatedEnvironment,blockOutbound}=require('./safety');
 const fixtures=require('./fixtures');
 async function main() {
   const args=process.argv.slice(2),option=name=>args.includes(name) ? args[args.indexOf(name)+1] : null;
   const appRoot=path.resolve(option('--app') || path.join(__dirname,'../..'));
+  const appRequire=createRequire(path.join(appRoot,'server.js'));
   const mode=option('--mode') || 'candidate';if(!['candidate','baseline'].includes(mode)) throw new Error('Mode must be candidate or baseline');
   const scenario=option('--scenario') || 'standard';if(!['standard','empty','locked'].includes(scenario))throw Error('Unknown preview scenario');
   const resetJourney=args.includes('--reset-journey');
@@ -27,7 +29,7 @@ async function main() {
   }}};
   const inject=(file,exports)=>{const id=require.resolve(file);require.cache[id]={id,filename:id,loaded:true,exports};};
   inject(path.join(appRoot,'src/config/database.js'),db);
-  inject(require.resolve('dotenv'),{config:()=>({parsed:{}})}); // Never read a production .env.
+  inject(appRequire.resolve('dotenv'),{config:()=>({parsed:{}})}); // Never read the target app's .env.
   inject(path.join(appRoot,'src/utils/scheduler.js'),{startAllSchedulers:()=>console.log('Preview: all scheduled/sync jobs disabled')});
   fixtures.media(uploads);const accounts=fixtures.credentials(root);
   await require(path.join(appRoot,'src/models/schema')).createTables();
@@ -39,7 +41,7 @@ async function main() {
   drive.getCatalogue=async()=>({images,byId:new Map(images.map(image=>[image.fileId,image]))});
   drive.getAllowedImage=async id=>images.find(image=>image.fileId===id) || null;
   drive.streamImage=drive.streamThumbnail=async id=>{const image=await drive.getAllowedImage(id);return image?{image,response:{headers:{'content-type':'image/png'},data:fs.createReadStream(path.join(uploads,'preview.png'))}}:null;};
-  const express=require('express');
+  const express=appRequire('express');
   function previewExpress(...args) {
     const app=express(...args),origin=`http://127.0.0.1:${port}`;
     app.use((req,res,next)=>{
@@ -69,7 +71,7 @@ async function main() {
       callback?.();
     });return app;
   }
-  Object.assign(previewExpress,express);inject(require.resolve('express'),previewExpress);
+  Object.assign(previewExpress,express);inject(appRequire.resolve('express'),previewExpress);
   blockOutbound();process.chdir(appRoot);require(path.join(appRoot,'server.js'));
 }
 main().catch(error=>{console.error('Local preview startup failed:',error.message);process.exit(1);});
