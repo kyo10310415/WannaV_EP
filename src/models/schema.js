@@ -231,6 +231,7 @@ const createTables = async () => {
           SELECT 1 FROM quiz_questions qq WHERE qq.lesson_id = up.lesson_id
         )
     `);
+    await require('./studentJourneySchema')();
 
     // thumbnail_url カラムが既存テーブルに存在しない場合は追加（マイグレーション）
     await db.query(`

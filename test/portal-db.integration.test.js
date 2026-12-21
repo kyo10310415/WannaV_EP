@@ -350,6 +350,14 @@ test('isolated PostgreSQL migration, visits, learning, payment and authorization
     });
     await t.test('完了済みレッスンの途中へ差し込むと後続の完了済みレッスンも一時的にロックする', async () => {
       await query('BEGIN');
+      const connect = db.pool.connect;
+      // PGlite shares the outer fixture transaction, unlike a separate pg pool client.
+      const savepointSql = { BEGIN: 'SAVEPOINT completion', COMMIT: 'RELEASE SAVEPOINT completion',
+        ROLLBACK: 'ROLLBACK TO SAVEPOINT completion' };
+      db.pool.connect = async () => ({
+        query: (sql, params) => query(savepointSql[sql] || sql, params),
+        release() {},
+      });
       try {
         await query("INSERT INTO lessons(id,course_id,title,order_index,content_type) VALUES (4,1,'後続',3,'link')");
         await Progress.completeByWatching(1, 4);
@@ -383,7 +391,10 @@ test('isolated PostgreSQL migration, visits, learning, payment and authorization
           .map(row => row.can_access), [true, true, true, false]);
         await Progress.completeByWatching(1, 3);
         assert.equal(await Progress.canAccessLesson(1, 4), true);
-      } finally { await query('ROLLBACK'); }
+      } finally {
+        db.pool.connect = connect;
+        await query('ROLLBACK');
+      }
     });
     await t.test('管理者だけが順次解禁を無視でき、生徒・セールス・クルーは画面用APIと直接アクセスでロックされる', async () => {
       const express = require('express');

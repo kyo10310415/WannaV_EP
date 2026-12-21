@@ -1,4 +1,5 @@
 const db = require('../config/database');
+const StudentJourney = require('./StudentJourney');
 
 // Same population for the progress list, counters and usage summaries.
 const ACTIVE_STUDENTS = `
@@ -40,37 +41,42 @@ class Progress {
 
   // 動画視聴完了（クイズなしのレッスン用）
   static async completeByWatching(userId, lessonId) {
-    const result = await db.query(`
-      INSERT INTO user_progress (user_id, lesson_id, completed, watch_percent, last_watched_at, completed_at)
-      VALUES ($1, $2, true, 100, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-      ON CONFLICT (user_id, lesson_id)
-      DO UPDATE SET
-        completed = true,
-        watch_percent = 100,
-        last_watched_at = CURRENT_TIMESTAMP,
-        completed_at = COALESCE(user_progress.completed_at, CURRENT_TIMESTAMP)
-      RETURNING *
-    `, [userId, lessonId]);
-    return result.rows[0];
+    return StudentJourney.saveCompletion(userId, async client => {
+      const result = await client.query(`
+        INSERT INTO user_progress (user_id, lesson_id, completed, watch_percent, last_watched_at, completed_at)
+        VALUES ($1, $2, true, 100, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+        ON CONFLICT (user_id, lesson_id)
+        DO UPDATE SET
+          completed = true,
+          watch_percent = 100,
+          last_watched_at = CURRENT_TIMESTAMP,
+          completed_at = COALESCE(user_progress.completed_at, CURRENT_TIMESTAMP)
+        RETURNING *
+      `, [userId, lessonId]);
+      return result.rows[0];
+    });
   }
 
   static async completeQuiz(userId, lessonId, passed) {
-    const result = await db.query(`
-      INSERT INTO user_progress (user_id, lesson_id, quiz_passed, quiz_attempts, completed, completed_at, quiz_failed_attempts)
-      VALUES ($1, $2, $3, 1, $3, CASE WHEN $3 THEN CURRENT_TIMESTAMP ELSE NULL END, CASE WHEN $3 THEN 0 ELSE 1 END)
-      ON CONFLICT (user_id, lesson_id) 
-      DO UPDATE SET 
-        quiz_passed = $3,
-        quiz_attempts = user_progress.quiz_attempts + 1,
-        quiz_failed_attempts = CASE
-          WHEN COALESCE(user_progress.quiz_attempts, 0) = 0 THEN CASE WHEN $3 THEN 0 ELSE 1 END
-          ELSE user_progress.quiz_failed_attempts + CASE WHEN $3 THEN 0 ELSE 1 END END,
-        completed = $3,
-        completed_at = CASE WHEN $3 THEN CURRENT_TIMESTAMP ELSE NULL END,
-        last_watched_at = CURRENT_TIMESTAMP
-      RETURNING *
-    `, [userId, lessonId, passed]);
-    return result.rows[0];
+    const saveProgress = async client => {
+      const result = await client.query(`
+        INSERT INTO user_progress (user_id, lesson_id, quiz_passed, quiz_attempts, completed, completed_at, quiz_failed_attempts)
+        VALUES ($1, $2, $3, 1, $3, CASE WHEN $3 THEN CURRENT_TIMESTAMP ELSE NULL END, CASE WHEN $3 THEN 0 ELSE 1 END)
+        ON CONFLICT (user_id, lesson_id)
+        DO UPDATE SET
+          quiz_passed = $3,
+          quiz_attempts = user_progress.quiz_attempts + 1,
+          quiz_failed_attempts = CASE
+            WHEN COALESCE(user_progress.quiz_attempts, 0) = 0 THEN CASE WHEN $3 THEN 0 ELSE 1 END
+            ELSE user_progress.quiz_failed_attempts + CASE WHEN $3 THEN 0 ELSE 1 END END,
+          completed = $3,
+          completed_at = CASE WHEN $3 THEN CURRENT_TIMESTAMP ELSE NULL END,
+          last_watched_at = CURRENT_TIMESTAMP
+        RETURNING *
+      `, [userId, lessonId, passed]);
+      return result.rows[0];
+    };
+    return passed ? StudentJourney.saveCompletion(userId, saveProgress) : saveProgress(db);
   }
 
   static async getUserProgress(userId) {
