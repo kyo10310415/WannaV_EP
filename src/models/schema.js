@@ -9,6 +9,9 @@ const createTables = async () => {
     await db.query('CREATE INDEX IF NOT EXISTS idx_central_reservation_student ON central_reservations(student_id,lesson_date)');
     await db.query(`CREATE TABLE IF NOT EXISTS central_sync_state (
       id INTEGER PRIMARY KEY CHECK(id=1),last_success TIMESTAMP,student_count INTEGER,reservation_count INTEGER)`);
+    await db.query(`ALTER TABLE central_sync_state
+      ADD COLUMN IF NOT EXISTS held_count INTEGER,
+      ADD COLUMN IF NOT EXISTS held_targets INTEGER`);
     // Users table
     await db.query(`
       CREATE TABLE IF NOT EXISTS users (

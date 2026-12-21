@@ -54,3 +54,25 @@ test('同期応答が長引いた場合も待機解除と継続中の案内を�
   vm.runInNewContext(syncFunction,context);await context.syncNotionStudents();
   assert.equal(button.disabled,false);assert.match(output.textContent,/60秒以上/);assert.match(output.textContent,/継続している可能性/);
 });
+
+test('生徒管理は未作成と保留・同期失敗を分け、取得失敗を0件と表示しない',async()=>{
+  const status={dataset:{}}, button={style:{}};
+  const response={enabled:true,state:{last_success:'2026-12-01T01:00:00Z',held_count:4,held_targets:2},
+    missingAccounts:1,sync:{lastError:{code:'INVALID_DATE',stage:'student_mapping',message:'日付を確認'}}};
+  const context={document:{getElementById:id=>id==='central-account-status'?status:button},
+    canEditLoginId:false,centralEnabled:false,fetchJSON:async()=>response};
+  vm.runInNewContext(html.slice(html.indexOf('async function loadCentralStatus('),html.indexOf('async function loadDuplicateStudents(')),context);
+  await context.loadCentralStatus();
+  assert.match(status.textContent,/同期失敗.*INVALID_DATE/);
+  assert.match(status.textContent,/未作成・未連携 1 件/);
+  assert.match(status.textContent,/重複で保留 4 件.*対象プラン 2 件/);
+  response.sync={};response.state.held_count=0;response.state.held_targets=0;response.missingAccounts=0;
+  await context.loadCentralStatus();
+  assert.match(status.textContent,/未作成・未連携 0 件/);
+  assert.equal(status.dataset.warning,'false');
+  assert.doesNotMatch(status.textContent,/同期失敗/);
+  context.fetchJSON=async()=>null;
+  await context.loadCentralStatus();
+  assert.match(status.textContent,/取得できません/);
+  assert.doesNotMatch(status.textContent,/0 件/);
+});

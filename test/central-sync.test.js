@@ -67,6 +67,8 @@ test('中央同期はアカウントを保持し担当・予約を更新、失�
     const manual=await fetch(base+'/api/notion/sync',{method:'POST',headers});
     assert.equal(manual.status,503);const failure=await manual.json();assert.equal(failure.code,'EMPTY_STUDENTS');assert.equal(failure.stage,'source_validation');
     const status=await (await fetch(base+'/api/central/status',{headers})).json();
+    assert.equal(status.missingAccounts,0);
+    assert.equal(status.state.held_count,0);
     assert.equal(status.sync.running,false);assert.equal(status.sync.lastError.code,'EMPTY_STUDENTS');
   } finally {
     if(server)await new Promise(resolve=>server.close(resolve));

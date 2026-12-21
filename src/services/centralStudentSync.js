@@ -5,7 +5,11 @@ const { TARGET_CONTRACT_PLANS } = require('../config/contractPlans');
 const {CentralSyncError,classify} = require('../utils/centralSyncError');
 let active;
 const syncStatus = {running:false,startedAt:null,lastError:null};
-const normalizedPage = value => String(value || '').replace(/-/g, '').toLowerCase();
+const numberKey = value => String(value || '').trim().toLowerCase();
+const normalizedPage = value => {
+  const id = numberKey(value);
+  return id.startsWith('central:') ? id : id.replace(/-/g, '');
+};
 function normalizeStartDate(value) {
   const text = String(value ?? '').trim();
   if (!text) return null;
@@ -41,18 +45,30 @@ function dateDiagnostics(rows) {
   return formats;
 }
 
-function studentMatches(row, existing) {
-  const number = String(row.student_id || '').trim().toLowerCase();
-  const notionMatches = existing.filter(e => row.notion_page_id && normalizedPage(e.notion_page_id) === normalizedPage(row.notion_page_id));
-  const numberMatches = existing.filter(e => String(e.student_number || '').toLowerCase() === number);
-  return {notionMatches,numberMatches,matches:[...new Set([...notionMatches,...numberMatches])]};
+function studentIndex(existing) {
+  const pages = new Map(), numbers = new Map();
+  function add(index,key,row) {
+    if (!key) return;
+    if (!index.has(key)) index.set(key,[]);
+    index.get(key).push(row);
+  }
+  for (const row of existing) {
+    add(pages,normalizedPage(row.notion_page_id),row);
+    add(numbers,numberKey(row.student_number),row);
+  }
+  return row => {
+    const notionMatches = pages.get(normalizedPage(row.notion_page_id)) || [];
+    const numberMatches = numbers.get(numberKey(row.student_id)) || [];
+    return {notionMatches,numberMatches,matches:[...new Set([...notionMatches,...numberMatches])]};
+  };
 }
 function identityDiagnostics(rows, existing) {
+  const findMatches = studentIndex(existing);
   const types = {};
   let affectedStudents = 0;
   for (const row of rows) {
     if (!String(row.student_id || '').trim() || !row.name) continue;
-    const {notionMatches,numberMatches,matches} = studentMatches(row,existing);
+    const {notionMatches,numberMatches,matches} = findMatches(row);
     if (matches.length <= 1) continue;
     affectedStudents++;
     const categories = [];
@@ -66,32 +82,57 @@ function identityDiagnostics(rows, existing) {
   return {affectedStudents,types};
 }
 function partitionStudents(rows, existing) {
-  mapStudents(rows,[]); // Validate the source before excluding any held rows.
-  const ready = [], heldNumbers = [], heldPages = new Set();
-  for (const row of rows) {
-    const {matches} = studentMatches(row,existing);
-    if (matches.length > 1) {
-      heldNumbers.push(String(row.student_id).trim());
-      for (const match of matches) heldPages.add(match.notion_page_id);
-    } else ready.push(row);
-  }
-  const entries = mapStudents(ready,existing);
-  if (entries.some(entry => [...heldPages].some(page => normalizedPage(page) === normalizedPage(entry.notionPageId))))
-    throw new CentralSyncError('AMBIGUOUS_STUDENT','student_mapping');
-  return {entries,heldNumbers,heldPages:[...heldPages]};
+  // Claim both source and resolved identities before writing anything. Row order must not select a winner.
+  const findMatches = studentIndex(existing);
+  const owners = new Map(), held = new Set();
+  const candidates = rows.map((row,index) => {
+    const number = String(row.student_id || '').trim();
+    if (!number || !row.name) throw new CentralSyncError('INVALID_STUDENT','student_mapping');
+    normalizeStartDate(row.lesson_start_date);
+    const {matches} = findMatches(row);
+    if (matches.length > 1) held.add(index);
+    const keys = new Set(['number:'+numberKey(number)]);
+    if (row.notion_page_id) keys.add('page:'+normalizedPage(row.notion_page_id));
+    if (!matches.length && !row.notion_page_id) keys.add('page:'+normalizedPage('central:'+number));
+    for (const match of matches) {
+      keys.add('page:'+normalizedPage(match.notion_page_id));
+      if (match.student_number) keys.add('number:'+numberKey(match.student_number));
+    }
+    for (const key of keys) {
+      if (owners.has(key)) {
+        held.add(owners.get(key));
+        held.add(index);
+      } else owners.set(key,index);
+    }
+    return {row,number,matches};
+  });
+  const ready = [], heldNumbers = [], heldPages = new Set(), protectedNumbers = new Set();
+  let heldTargets = 0;
+  candidates.forEach(({row,number,matches},index) => {
+    if (!held.has(index)) { ready.push(row); return; }
+    heldNumbers.push(number);
+    if (TARGET_CONTRACT_PLANS.includes(row.contract_plan)) heldTargets++;
+    protectedNumbers.add(numberKey(number));
+    for (const match of matches) {
+      heldPages.add(match.notion_page_id);
+      if (match.student_number) protectedNumbers.add(numberKey(match.student_number));
+    }
+  });
+  return {entries:mapStudents(ready,existing),heldNumbers,heldPages:[...heldPages],protectedNumbers,heldTargets};
 }
 
 // Curated mapping is the only place to add future source fields. Never copy payment or credentials.
 function mapStudents(rows, existing) {
+  const findMatches = studentIndex(existing);
   const seen = new Set(), pages = new Set();
   return rows.map(row => {
     const number = String(row.student_id || '').trim();
     if (!number || seen.has(number.toLowerCase()) || !row.name) throw new CentralSyncError('INVALID_STUDENT','student_mapping');
     seen.add(number.toLowerCase());
-    const {matches} = studentMatches(row,existing);
+    const {matches} = findMatches(row);
     if (matches.length > 1) throw new CentralSyncError('AMBIGUOUS_STUDENT','student_mapping');
     const notionPageId = matches[0]?.notion_page_id || row.notion_page_id || `central:${number}`;
-    const pageKey = notionPageId.startsWith('central:') ? notionPageId : normalizedPage(notionPageId);
+    const pageKey = normalizedPage(notionPageId);
     if (pages.has(pageKey)) throw new CentralSyncError('DUPLICATE_PAGE','student_mapping');
     pages.add(pageKey);
     const lessonStartMonth = normalizeStartDate(row.lesson_start_date);
@@ -125,11 +166,23 @@ async function run() {
     const existing = (await db.query('SELECT notion_page_id,student_number,name_furigana FROM notion_students')).rows;
     const identityConflicts = identityDiagnostics(students,existing);
     if (identityConflicts.affectedStudents) console.warn('Central student identity diagnostics',identityConflicts);
-    const {entries,heldNumbers,heldPages} = partitionStudents(students,existing);
-    const heldKeys = heldNumbers.map(number=>number.toLowerCase());
-    const updatedReservations = reservations.filter(row=>!heldKeys.includes(String(row.student_id).trim().toLowerCase()));
+    const {entries,heldNumbers,heldPages,protectedNumbers,heldTargets} = partitionStudents(students,existing);
+    const heldKeys = [...protectedNumbers];
+    const updatedReservations = reservations.filter(row=>!protectedNumbers.has(numberKey(row.student_id)));
     stage='student_accounts_save';
-    const summary = await NotionStudent.upsertMany(entries, { targetPlansOnly:true });
+    const summary = await NotionStudent.upsertMany(entries, { targetPlansOnly:true, allowNameMatch:false });
+    stage='account_recheck';
+    const pageIds = entries.map(e=>e.notionPageId);
+    const gaps = await NotionStudent.missingAccounts(pageIds);
+    for (const row of gaps) {
+      const result = await NotionStudent.provisionAccount({
+        notionPageId:row.notion_page_id, loginId:row.login_id, studentName:row.student_name, allowNameMatch:false
+      });
+      if (result.status === 'created') summary.accountsCreated++;
+      if (result.status === 'linked') summary.accountsLinked++;
+      if (result.status !== 'skipped') summary.accountsSkipped--;
+    }
+    const missingAccounts = gaps.length ? (await NotionStudent.missingAccounts(pageIds)).length : 0;
     stage='local_cache_connect';
     const client = await db.pool.connect();
     try {
@@ -137,7 +190,7 @@ async function run() {
       stage='student_cache_save';
       const payload = entries.map(entry => ({student_id:entry.studentNumber,notion_page_id:entry.notionPageId,
         tutor_name:entry.rawData.homeroomTutor}));
-      await client.query('DELETE FROM central_students WHERE NOT (student_id=ANY($1::text[])) AND NOT (LOWER(student_id)=ANY($2::text[]))',[entries.map(e=>e.studentNumber),heldKeys]);
+      await client.query('DELETE FROM central_students WHERE NOT (student_id=ANY($1::text[])) AND NOT (LOWER(TRIM(student_id))=ANY($2::text[]))',[entries.map(e=>e.studentNumber),heldKeys]);
       await client.query(`INSERT INTO central_students (student_id,notion_page_id,tutor_name,synced_at)
         SELECT student_id,notion_page_id,tutor_name,CURRENT_TIMESTAMP FROM jsonb_to_recordset($1::jsonb)
         AS x(student_id text,notion_page_id text,tutor_name text)
@@ -157,22 +210,26 @@ async function run() {
         WHERE NOT (notion_page_id=ANY($1::text[])) AND COALESCE(raw_data->>'source','')<>'notion_pending'`,[entries.map(e=>e.notionPageId).concat(heldPages)]);
       // Reservation cache replacement is atomic. No operation touches source lessons or portal lesson_schedules.
       stage='reservation_cache_save';
-      await client.query('DELETE FROM central_reservations WHERE NOT (LOWER(student_id)=ANY($1::text[]))',[heldKeys]);
+      await client.query('DELETE FROM central_reservations WHERE NOT (LOWER(TRIM(student_id))=ANY($1::text[]))',[heldKeys]);
       for (let start=0;start<updatedReservations.length;start+=200) {
         await client.query(`INSERT INTO central_reservations(event_id,student_id,tutor_name,lesson_date,lesson_time,title)
           SELECT calendar_event_id,student_id,tutor_name,lesson_date,lesson_time,title FROM jsonb_to_recordset($1::jsonb)
-          AS x(calendar_event_id text,student_id text,tutor_name text,lesson_date text,lesson_time text,title text)`,
+          AS x(calendar_event_id text,student_id text,tutor_name text,lesson_date text,lesson_time text,title text)
+          ON CONFLICT(event_id) DO NOTHING`,
         [JSON.stringify(updatedReservations.slice(start,start+200))]);
       }
       stage='sync_state_save';
-      await client.query(`INSERT INTO central_sync_state(id,last_success,student_count,reservation_count)
-        VALUES(1,CURRENT_TIMESTAMP,$1,$2) ON CONFLICT(id) DO UPDATE SET last_success=CURRENT_TIMESTAMP,
-        student_count=EXCLUDED.student_count,reservation_count=EXCLUDED.reservation_count`,[students.length,reservations.length]);
+      await client.query(`INSERT INTO central_sync_state(id,last_success,student_count,reservation_count,held_count,held_targets)
+        VALUES(1,CURRENT_TIMESTAMP,$1,$2,$3,$4) ON CONFLICT(id) DO UPDATE SET last_success=CURRENT_TIMESTAMP,
+        student_count=EXCLUDED.student_count,reservation_count=EXCLUDED.reservation_count,
+        held_count=EXCLUDED.held_count,held_targets=EXCLUDED.held_targets`,
+        [students.length,reservations.length,heldNumbers.length,heldTargets]);
       await client.query('COMMIT');
     } catch (error) { await client.query('ROLLBACK').catch(()=>{});throw classify(error,stage); }
     finally {client.release();}
-    console.info('Central student sync completed', {students:summary.upserted,reservations:updatedReservations.length,heldStudents:heldNumbers.length});
-    return {synced:summary.upserted,...summary,reservations:updatedReservations.length,heldStudents:heldNumbers.length,timestamp:new Date()};
+    const result={synced:summary.upserted,...summary,reservations:updatedReservations.length,heldStudents:heldNumbers.length,heldTargets,missingAccounts};
+    console.info('Central student sync completed',JSON.stringify(result));
+    return {...result,timestamp:new Date()};
   } catch (error) {
     const safe=classify(error,stage);
     syncStatus.lastError={code:safe.code,stage:safe.stage,message:safe.message,at:new Date().toISOString()};
