@@ -19,12 +19,29 @@ class NotionStudent {
     return result.rows;
   }
 
+  // Restrict retries to the accepted snapshot. A held row may still have a previous cache entry.
+  static async missingAccounts(pageIds = null) {
+    const result = await db.query(`
+      SELECT ns.notion_page_id, ns.login_id, ns.student_name
+      FROM notion_students ns
+      WHERE ns.contract_plan = ANY($1::text[])
+        AND (ns.notion_page_id = ANY($2::text[]) OR ($2 IS NULL AND EXISTS (
+          SELECT 1 FROM central_students cs JOIN central_sync_state state ON cs.synced_at=state.last_success
+          WHERE cs.notion_page_id=ns.notion_page_id
+        )))
+        AND NOT EXISTS (
+          SELECT 1 FROM student_profiles sp JOIN users u ON u.id=sp.user_id AND u.role='生徒'
+          WHERE sp.notion_page_id=ns.notion_page_id
+        )`, [TARGET_CONTRACT_PLANS,pageIds]);
+    return result.rows;
+  }
+
   /**
    * Notion から取得したデータを UPSERT（notion_page_id でユニーク）
    * entries = [{ notionPageId, studentName, nameFurigana, studentNumber,
    *              notionUrl, lessonStartMonth, status, contractPlan, loginId, rawData }]
    */
-  static async upsertMany(entries, { targetPlansOnly = false, insertOnly = false } = {}) {
+  static async upsertMany(entries, { targetPlansOnly = false, insertOnly = false, allowNameMatch = true } = {}) {
     const summary = { upserted: 0, accountsCreated: 0, accountsLinked: 0, accountsSkipped: 0 };
     if (!entries || entries.length === 0) return summary;
 
@@ -140,6 +157,7 @@ class NotionStudent {
         notionPageId: e.notionPageId,
         loginId: effectiveLoginId,
         studentName: e.studentName,
+        allowNameMatch,
       });
       if (provisioned.status === 'created') summary.accountsCreated++;
       else if (provisioned.status === 'linked') summary.accountsLinked++;
@@ -154,9 +172,9 @@ class NotionStudent {
    * password_changed_at はNULLのままにするため、
    * 既存のログイン処理によって初回パスワード変更が必須になる。
    */
-  static async provisionAccount({ notionPageId, loginId, studentName }) {
+  static async provisionAccount({ notionPageId, loginId, studentName, allowNameMatch = true }) {
     if (!loginId) {
-      console.warn(`⚠️ アカウント作成スキップ: 学籍番号なし (${notionPageId})`);
+      console.warn('⚠️ アカウント作成スキップ: 学籍番号なし');
       return { status: 'skipped', reason: 'missing_student_number' };
     }
 
@@ -172,7 +190,7 @@ class NotionStudent {
       `, [loginId]);
       if (duplicateNotion.rows[0].count !== 1) {
         await client.query('ROLLBACK');
-        console.warn(`⚠️ アカウント作成スキップ: 学籍番号がNotion内で重複 (${loginId})`);
+        console.warn('⚠️ アカウント作成スキップ: 学籍番号がNotion内で重複');
         return { status: 'skipped', reason: 'duplicate_student_number' };
       }
 
@@ -184,7 +202,7 @@ class NotionStudent {
       `, [notionPageId]);
       if (linkedUsers.rows.length > 1) {
         await client.query('ROLLBACK');
-        console.warn(`⚠️ アカウント作成スキップ: Notionページの紐づけが重複 (${notionPageId})`);
+        console.warn('⚠️ アカウント作成スキップ: Notionページの紐づけが重複');
         return { status: 'skipped', reason: 'duplicate_notion_link' };
       }
 
@@ -199,19 +217,19 @@ class NotionStudent {
         const conflictingUser = loginMatches.rows.find(match => match.id !== user.id);
         if (user.role !== '生徒' || conflictingUser) {
           await client.query('ROLLBACK');
-          console.warn(`⚠️ アカウント作成スキップ: 学籍番号が別アカウントで使用中 (${loginId})`);
+          console.warn('⚠️ アカウント作成スキップ: 学籍番号が別アカウントで使用中');
           return { status: 'skipped', reason: 'login_id_conflict' };
         }
       } else if (loginMatches.rows.length === 1 && loginMatches.rows[0].role === '生徒') {
         user = loginMatches.rows[0];
       } else if (loginMatches.rows.length > 0) {
         await client.query('ROLLBACK');
-        console.warn(`⚠️ アカウント作成スキップ: 学籍番号が既に使用中 (${loginId})`);
+        console.warn('⚠️ アカウント作成スキップ: 学籍番号が既に使用中');
         return { status: 'skipped', reason: 'login_id_conflict' };
       }
 
       // 旧画面で別のログインIDを付けて作成済みの場合は、氏名が双方で一意なときだけ再利用する。
-      if (!user && studentName) {
+      if (!user && studentName && allowNameMatch) {
         const nameMatches = await client.query(`
           SELECT id, role, username, email, name
           FROM users
@@ -239,7 +257,7 @@ class NotionStudent {
       if (existingProfile.rows[0]?.notion_page_id
           && existingProfile.rows[0].notion_page_id !== notionPageId) {
         await client.query('ROLLBACK');
-        console.warn(`⚠️ アカウント作成スキップ: アカウントが別のNotion生徒に紐づいています (${loginId})`);
+        console.warn('⚠️ アカウント作成スキップ: アカウントが別のNotion生徒に紐づいています');
         return { status: 'skipped', reason: 'account_link_conflict' };
       }
 
@@ -270,7 +288,7 @@ class NotionStudent {
       return { status: created ? 'created' : 'linked', userId: user.id };
     } catch (error) {
       if (client) await client.query('ROLLBACK').catch(() => {});
-      console.error(`❌ Notion生徒アカウント作成エラー (${loginId}):`, error.message);
+      console.error('Notion生徒アカウント作成エラー');
       return { status: 'skipped', reason: 'provision_error' };
     } finally {
       client?.release();
