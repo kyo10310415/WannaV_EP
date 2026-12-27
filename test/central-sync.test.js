@@ -48,6 +48,9 @@ test('中央同期はアカウントを保持し担当・予約を更新、失�
     assert.equal((await db.query('SELECT assigned_tutor_id FROM student_profiles WHERE user_id=$1',[before.id])).rows[0].assigned_tutor_id,tutor.id);
     assert.equal((await db.query("SELECT notion_page_id,status FROM notion_students WHERE student_number='S001'")).rows[0].notion_page_id,'existing-page');
     assert.equal((await service.synchronize()).accountsCreated,0);
+    await db.query("INSERT INTO user_progress(user_id,last_watched_at) VALUES ($1,'2026-12-15'),($1,'2026-12-10')",[before.id]);
+    const activity=await db.query('SELECT student_id,last_watched_at::date::text AS watched FROM wannav_learning_activity ORDER BY student_id');
+    assert.deepEqual(activity.rows,[{student_id:'S001',watched:'2026-12-15'},{student_id:'S002',watched:null}]);
     source.snapshot=async()=>{throw new Error('private connection information');};
     await assert.rejects(service.synchronize(),error=>!error.message.includes('private connection'));
     assert.equal((await db.query('SELECT COUNT(*)::integer AS count FROM central_reservations')).rows[0].count,1);

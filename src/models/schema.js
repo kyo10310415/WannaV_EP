@@ -684,6 +684,22 @@ const createTables = async () => {
       );
     END $$`);
 
+    // The local profile key can be an imported ID or central:<student number>.
+    // Keep the last accepted central record for students held by the sync.
+    await db.query(`CREATE OR REPLACE VIEW public.wannav_learning_activity AS
+      WITH numbered AS (
+        SELECT student_id, notion_page_id,
+          COUNT(*) OVER (PARTITION BY UPPER(BTRIM(student_id))) AS matches
+        FROM public.central_students WHERE NULLIF(BTRIM(student_id), '') IS NOT NULL
+      )
+      SELECT cs.student_id, MAX(up.last_watched_at) AS last_watched_at
+      FROM numbered cs
+      JOIN public.student_profiles sp ON sp.notion_page_id = cs.notion_page_id
+      JOIN public.users u ON u.id = sp.user_id AND u.role = '生徒'
+      LEFT JOIN public.user_progress up ON up.user_id = u.id
+      WHERE cs.matches = 1
+      GROUP BY cs.student_id HAVING COUNT(DISTINCT u.id) = 1`);
+
     await require('./toolSchema')();
     await require('./recoveryEmailSchema')();
     console.log('✅ All database tables created successfully');
