@@ -144,12 +144,37 @@ function mapStudents(rows, existing) {
   });
 }
 
+// Apply only an explicitly reviewed pair. All other collisions still go through partitionStudents.
+async function reviewedSnapshot(snapshot, pair = process.env.CENTRAL_REVIEWED_RENUMBER) {
+  if (!pair) return snapshot;
+  const [oldId,newId,extra] = pair.split(':');
+  const {students,reservations} = snapshot;
+  const aliases = students.filter(s=>s.student_id===oldId);
+  if (!aliases.length) return snapshot;
+  const targets = students.filter(s=>s.student_id===newId);
+  const page = normalizedPage(aliases[0].notion_page_id);
+  if (extra!==undefined || !newId || oldId===newId || aliases.length!==1 || targets.length!==1 ||
+      !page || normalizedPage(targets[0].notion_page_id)!==page || aliases[0].name!==targets[0].name ||
+      students.filter(s=>normalizedPage(s.notion_page_id)===page).length!==2) return snapshot;
+  const account = await db.query(`SELECT n.student_number, n.notion_page_id, u.username, n.login_id
+    FROM notion_students n JOIN student_profiles sp ON sp.notion_page_id=n.notion_page_id
+    JOIN users u ON u.id=sp.user_id AND u.role='生徒'
+    WHERE n.student_number IN ($1,$2) AND NOT n.login_id_overridden
+      AND NOT EXISTS (SELECT 1 FROM users x WHERE x.id<>u.id
+        AND (lower(x.username)=lower($2) OR lower(x.email)=lower($2)))`,[oldId,newId]);
+  const row = account.rows[0];
+  if (account.rows.length!==1 || normalizedPage(row.notion_page_id)!==page ||
+      row.login_id!==row.student_number || row.username!==row.student_number) return snapshot;
+  return {...snapshot, students:students.filter(s=>s.student_id!==oldId),
+    reservations:reservations.filter(r=>r.student_id!==oldId)};
+}
+
 async function run() {
   let stage='source_snapshot';
   syncStatus.running=true;syncStatus.startedAt=new Date().toISOString();syncStatus.lastError=null;
   console.info('Central student sync started');
   try {
-    const {students,tutors,reservations} = await source.snapshot();
+    const {students,tutors,reservations} = await reviewedSnapshot(await source.snapshot());
     // Empty/invalid snapshot is not a deletion instruction; preserve the previous cache.
     if (!students.length) throw new CentralSyncError('EMPTY_STUDENTS','source_validation');
     const invalidDateFormats = dateDiagnostics(students);
