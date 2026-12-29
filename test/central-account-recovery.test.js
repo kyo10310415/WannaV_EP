@@ -4,6 +4,7 @@ const service = require('../src/services/centralStudentSync');
 const source = require('../src/config/centralDatabase');
 const db = require('../src/config/database');
 const Notion = require('../src/models/NotionStudent');
+const StudentProfile = require('../src/models/StudentProfile');
 const User = require('../src/models/User');
 const student = (student_id, notion_page_id) => ({
   student_id, notion_page_id, name:'同姓同名', contract_plan:'スタンダードプラン', status:'アクティブ'
@@ -76,4 +77,40 @@ test('重複ページを保留し手動IDを再利用、未作成を再試行。
     assert.equal((await service.synchronize()).accountsCreated,0);
     assert.deepEqual(await Notion.missingAccounts(),[]);
     assert.equal((await db.query("SELECT count(*)::int n FROM users WHERE role='生徒'")).rows[0].n,4);
+  });
+
+test('生徒管理は自動作成対象外でも作成済みの生徒だけを検索・集計できる',
+  {skip:!process.env.PGLITE_TEST_MODULE}, async t => {
+    const {PGlite} = require(process.env.PGLITE_TEST_MODULE);
+    const pg = new PGlite();
+    t.after(() => pg.close());
+    t.mock.method(db,'query',(sql,params)=>pg.query(sql,params));
+    t.mock.method(db.pool,'connect',async()=>({query:db.query,release(){}}));
+    await require('../src/models/schema').createTables();
+    await Notion.upsertMany([
+      ['EXISTING','在籍プラン'], ['HIDDEN','在籍プラン'], ['NO-PLAN',null], ['AUTO','生徒プラン']
+    ].map(([id,contractPlan])=>({
+      studentNumber:id, notionPageId:id, loginId:id, studentName:id, contractPlan, status:'アクティブ'
+    })), {targetPlansOnly:true, allowNameMatch:false});
+    assert.deepEqual((await db.query('SELECT username FROM users')).rows,[{username:'AUTO'}]);
+    for (const id of ['EXISTING','NO-PLAN']) {
+      const user = await User.create('login-'+id,crypto.randomUUID(),id,'生徒');
+      await db.query('INSERT INTO student_profiles(user_id,notion_page_id) VALUES($1,$2)',[user.id,id]);
+    }
+    const page = await StudentProfile.getDirectoryPage({search:'existing'});
+    assert.equal(page.pagination.total,1);
+    assert.equal(page.students[0].student_number,'EXISTING');
+    assert.equal(page.students[0].contract_plan,'在籍プラン');
+    assert.equal(page.students[0].has_account,true);
+    assert.equal((await StudentProfile.getDirectoryPage({search:'HIDDEN'})).pagination.total,0);
+    assert.equal((await StudentProfile.getDirectoryPage({search:'NO-PLAN'})).pagination.total,1);
+    assert.equal((await StudentProfile.getDirectoryPage({tutorId:999})).pagination.total,0);
+    const summary = await StudentProfile.getDirectorySummary();
+    assert.equal(summary.total,3);
+    assert.equal(summary.plan_counts['在籍プラン'],1);
+    assert.equal((await StudentProfile.getDirectoryOptions({contractPlan:'在籍プラン'})).length,1);
+    await db.query("UPDATE student_profiles SET notion_page_id='missing' WHERE notion_page_id='NO-PLAN'");
+    const fallback = await StudentProfile.getDirectoryPage({search:'login-NO-PLAN'});
+    assert.equal(fallback.pagination.total,1);
+    assert.equal(fallback.students[0].record_source,'account');
   });

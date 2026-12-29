@@ -77,7 +77,8 @@ const DIRECTORY_CTE = `
       (a.user_id IS NOT NULL) AS has_account
     FROM notion_students ns
     LEFT JOIN accounts a ON a.linked_notion_page_id = ns.notion_page_id
-    WHERE ns.contract_plan = ANY($1::text[])
+    -- 作成済みの生徒はプランを問わず表示し、未作成の候補だけを対象プランに限定する。
+    WHERE a.user_id IS NOT NULL OR ns.contract_plan = ANY($1::text[])
 
     UNION ALL
 
@@ -112,7 +113,9 @@ const DIRECTORY_CTE = `
       'account'::text AS record_source,
       TRUE AS has_account
     FROM accounts a
-    WHERE a.linked_notion_page_id IS NULL
+    WHERE NOT EXISTS (
+      SELECT 1 FROM notion_students ns WHERE ns.notion_page_id = a.linked_notion_page_id
+    )
   )
 `;
 
